@@ -639,7 +639,10 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_import_from_xarray_dataset</span><span class="p">(</span><span class="n">dataset</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">Mesh</span><span class="o">.</span><span class="n">from_list_of_faces</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"mesh_vertices"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="c1"># `mesh_vertices` from `Mesh.export_to_xarray`,</span>
+    <span class="c1"># or `mesh_hull_vertices` from a dataset computed with `mesh=True`.</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"mesh_vertices"</span> <span class="k">if</span> <span class="s2">"mesh_vertices"</span> <span class="ow">in</span> <span class="n">dataset</span> <span class="k">else</span> <span class="s2">"mesh_hull_vertices"</span>
+    <span class="k">return</span> <span class="n">Mesh</span><span class="o">.</span><span class="n">from_list_of_faces</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_hst</span><span class="p">(</span><span class="n">file_obj</span><span class="p">:</span> <span class="n">IOBase</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Mesh</span><span class="p">,</span> <span class="n">ReflectionSymmetricMesh</span><span class="p">]:</span>

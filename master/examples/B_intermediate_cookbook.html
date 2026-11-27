@@ -572,8 +572,8 @@ To save the animation as a video, uncomment the call to <code class="docutils li
 <span class="c1"># ============================ FIRST ORDER PRESSURE ============================</span>
 <span class="n">first_order_pressure</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">amplitude</span> <span class="o">*</span> <span class="p">(</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_diffraction"</span><span class="p">]</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_Froude_Krylov"</span><span class="p">]</span>
-        <span class="o">+</span> <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_radiation"</span><span class="p">]</span> <span class="o">*</span> <span class="n">rao</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"radiating_dof"</span><span class="p">)</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_diffraction"</span><span class="p">]</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_incident"</span><span class="p">]</span>
+        <span class="o">+</span> <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_radiation"</span><span class="p">]</span> <span class="o">*</span> <span class="n">rao</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"radiating_dof"</span><span class="p">)</span>
         <span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="p">[</span><span class="s2">"wave_direction"</span><span class="p">])</span>
 <span class="c1"># dims = (wavelength, hull_face)</span>
 <span class="n">first_order_pressure_full_mesh</span> <span class="o">=</span> <span class="n">remap_from_mesh_to_full_mesh</span><span class="p">(</span><span class="n">first_order_pressure</span><span class="p">)</span>
@@ -603,7 +603,7 @@ To save the animation as a video, uncomment the call to <code class="docutils li
     <span class="k">return</span> <span class="n">qtf</span><span class="o">.</span><span class="n">sum</span><span class="p">([</span><span class="s2">"wave_direction"</span><span class="p">,</span> <span class="s2">"other_wave_direction"</span><span class="p">])</span><span class="o">.</span><span class="n">real</span>  <span class="c1"># The imaginary part is zero.</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">remap_waterline_pressure</span><span class="p">(</span><span class="n">amplitude</span><span class="p">,</span> <span class="n">pressure_waterline_total</span><span class="p">,</span> <span class="n">relative_elevation_waterline</span><span class="p">,</span> <span class="n">mesh_waterline</span><span class="p">,</span> <span class="n">box_mesh</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">remap_waterline_pressure</span><span class="p">(</span><span class="n">amplitude</span><span class="p">,</span> <span class="n">pressure_waterline_total</span><span class="p">,</span> <span class="n">relative_elevation_waterline</span><span class="p">,</span> <span class="n">mesh_waterline_vertices</span><span class="p">,</span> <span class="n">box_mesh</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Mean waterline pressure of the sea made of all the waves, spread on the faces of a box around the mean waterline.</span>
 
 <span class="sd">    The waterline term of the mean drift force is a lineic force &lt;p w&gt; per unit length of waterline, where p is the</span>
@@ -615,7 +615,7 @@ To save the animation as a video, uncomment the call to <code class="docutils li
 <span class="sd">        &lt;p&gt;(z) = 2 &lt;p h&gt; / (pi |h|) * sqrt(1 - (z/|h|)^2)    for |z| &lt; |h|,</span>
 
 <span class="sd">    whose integral over z is &lt;p h&gt;. Each face of the box gets the value of this profile at its center, using the</span>
-<span class="sd">    waterline segment with the same horizontal position.</span>
+<span class="sd">    waterline edge with the same horizontal position.</span>
 
 <span class="sd">    The waves have the same frequency: the mean value in the sea made of all of them is the sum over all pairs of</span>
 <span class="sd">    waves (k, l) of the difference-frequency QTF, which includes the cross terms between different waves.</span>
@@ -624,9 +624,9 @@ To save the animation as a video, uncomment the call to <code class="docutils li
 <span class="sd">    ----------</span>
 <span class="sd">    amplitude: DataArray with dims (..., wave_direction), complex</span>
 <span class="sd">        Complex amplitude of each wave, possibly with other dimensions such as `wavelength`.</span>
-<span class="sd">    pressure_waterline_total, relative_elevation_waterline: DataArrays with dims (..., wave_direction, waterline_segment), complex</span>
+<span class="sd">    pressure_waterline_total, relative_elevation_waterline: DataArrays with dims (..., wave_direction, waterline_edge), complex</span>
 <span class="sd">        Outputs of `compute_near_field_mean_drift_force(..., output_pressure=True)`, for a unit amplitude.</span>
-<span class="sd">    mesh_waterline: DataArray with dims (waterline_segment, 2, 3)</span>
+<span class="sd">    mesh_waterline_vertices: DataArray with dims (waterline_edge, 2, 3)</span>
 <span class="sd">        Output of `compute_near_field_mean_drift_force(..., output_pressure=True)`.</span>
 <span class="sd">    box_mesh: Mesh</span>
 <span class="sd">        Mesh of the whole box, including its part above the waterline, with the same horizontal resolution as the</span>
@@ -639,16 +639,16 @@ To save the animation as a video, uncomment the call to <code class="docutils li
 <span class="sd">    """</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">pressure_waterline_total</span>
     <span class="n">h</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">relative_elevation_waterline</span>
-    <span class="n">ph</span> <span class="o">=</span> <span class="n">mean_of_product</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>  <span class="c1"># dims = (..., waterline_segment)</span>
-    <span class="n">abs_h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">mean_of_product</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">))</span>  <span class="c1"># dims = (..., waterline_segment), since &lt;h h&gt; = |h|^2/2</span>
+    <span class="n">ph</span> <span class="o">=</span> <span class="n">mean_of_product</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>  <span class="c1"># dims = (..., waterline_edge)</span>
+    <span class="n">abs_h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">mean_of_product</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">))</span>  <span class="c1"># dims = (..., waterline_edge), since &lt;h h&gt; = |h|^2/2</span>
 
-    <span class="n">_</span><span class="p">,</span> <span class="n">segment</span> <span class="o">=</span> <span class="n">cKDTree</span><span class="p">(</span><span class="n">mesh_waterline</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">box_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span>
-    <span class="n">segment</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span>
-    <span class="n">u</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">box_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span> <span class="o">/</span> <span class="n">abs_h</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_segment</span><span class="o">=</span><span class="n">segment</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">edge</span> <span class="o">=</span> <span class="n">cKDTree</span><span class="p">(</span><span class="n">mesh_waterline_vertices</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">box_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">edge</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">box_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span> <span class="o">/</span> <span class="n">abs_h</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">)</span>
 
     <span class="c1"># Value at the center of the faces. When |h| is not much larger than the faces, their average</span>
     <span class="c1"># (with the antiderivative u sqrt(1 - u^2) + arcsin(u) of 2 sqrt(1 - u^2)) is more accurate.</span>
-    <span class="k">return</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ph</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_segment</span><span class="o">=</span><span class="n">segment</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">abs_h</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_segment</span><span class="o">=</span><span class="n">segment</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ph</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">abs_h</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">))</span>
               <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">u</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)))</span>  <span class="c1"># zero for |u| &gt; 1</span>
 
 
@@ -656,7 +656,7 @@ To save the animation as a video, uncomment the call to <code class="docutils li
         <span class="n">amplitude</span><span class="p">,</span>
         <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_waterline_total"</span><span class="p">],</span>
         <span class="n">ds</span><span class="p">[</span><span class="s2">"relative_elevation_waterline"</span><span class="p">],</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"mesh_waterline"</span><span class="p">],</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"mesh_waterline_vertices"</span><span class="p">],</span>
         <span class="n">full_mesh</span><span class="p">,</span>
         <span class="p">)</span>
 <span class="c1"># dims = (wavelength, full_mesh_face)</span>

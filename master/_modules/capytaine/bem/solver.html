@@ -652,7 +652,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            the problem to be solved</span>
 <span class="sd">        keep_details: bool, optional</span>
 <span class="sd">            if True, store the sources and the potential on the floating body in the output object</span>
-<span class="sd">            (default: True)</span>
+<span class="sd">            (default: True).</span>
+<span class="sd">            For a single problem, these distributions use little memory (unlike in :meth:`fill_dataset`,</span>
+<span class="sd">            where they are discarded by default).</span>
 <span class="sd">        n_threads: int, optional</span>
 <span class="sd">            the number of threads to use for the resolution.</span>
 <span class="sd">            Requires the optional package `threadpoolctl` to set.</span>
@@ -699,7 +701,9 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.bem.solver.html#capytaine.bem.solver.BEMSolver.solve_all">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problems</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_threads</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress_bar</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_check_wavelength</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">_display_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Solve several problems.</span>
-<span class="sd">        Optional keyword arguments are passed to `BEMSolver.solve`.</span>
+<span class="sd">        Optional keyword arguments are passed to `BEMSolver.solve`,</span>
+<span class="sd">        such as ``keep_details`` (default: True). For many problems on a large mesh,</span>
+<span class="sd">        ``keep_details=False`` reduces the memory usage of the results.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -807,15 +811,16 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="BEMSolver.fill_dataset">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.bem.solver.html#capytaine.bem.solver.BEMSolver.fill_dataset">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">fill_dataset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dataset</span><span class="p">,</span> <span class="n">bodies</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keep_details</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">n_threads</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_check_wavelength</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">progress_bar</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fill_dataset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dataset</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keep_details</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">n_threads</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_check_wavelength</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">progress_bar</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Solve a set of problems defined by the coordinates of an xarray dataset.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dataset : xarray Dataset</span>
 <span class="sd">            dataset containing the problems parameters: frequency, radiating_dof, water_depth, ...</span>
-<span class="sd">        bodies : FloatingBody or Multibody</span>
-<span class="sd">            The body or bodies involved in the problems</span>
+<span class="sd">        body : FloatingBody or Multibody</span>
+<span class="sd">            The body involved in the problems.</span>
+<span class="sd">            (Formerly ``bodies``, still accepted as a keyword argument, but deprecated.)</span>
 <span class="sd">        method: string, optional</span>
 <span class="sd">            select boundary integral equation used to solve the problems.</span>
 <span class="sd">            It is recommended to set the method more globally when initializing the solver.</span>
@@ -826,11 +831,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        keep_details: bool, optional (default: False)</span>
 <span class="sd">            if True, keep the sources, potential and pressure distributions computed for each</span>
 <span class="sd">            problem. The pressure on the hull is then included in the returned dataset as</span>
-<span class="sd">            ``pressure_diffraction``, ``pressure_Froude_Krylov`` and ``pressure_radiation``.</span>
+<span class="sd">            ``pressure_hull_diffraction``, ``pressure_hull_incident`` and ``pressure_hull_radiation``.</span>
 <span class="sd">            The sources (indirect method) are also included as ``sources_diffraction``, ``sources_radiation``</span>
 <span class="sd">            (and ``sources_lid_diffraction``, ``sources_lid_radiation`` on the lid, if any).</span>
 <span class="sd">            With the direct method, the potential is included instead</span>
 <span class="sd">            (``potential_diffraction``, ``potential_radiation`` and the same on the lid).</span>
+<span class="sd">            The default is False, unlike :meth:`solve` and :meth:`solve_all`, since these distributions</span>
+<span class="sd">            on all the faces of the mesh, for all the problems of the dataset, might use a lot of memory.</span>
 <span class="sd">        n_threads: int, optional</span>
 <span class="sd">            the number of threads used to solve each problem.</span>
 <span class="sd">            The total number of used CPU will be n_jobs×n_threads.</span>
@@ -854,7 +861,14 @@ window.runMermaid = runMermaid;</script>
                  <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">exportable_settings</span><span class="p">}</span>
         <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Overrides the method in self.exportable_settings</span>
             <span class="n">attrs</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">=</span> <span class="n">method</span>
-        <span class="n">problems</span> <span class="o">=</span> <span class="n">problems_from_dataset</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">bodies</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"bodies"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">body</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"`fill_dataset` got both `body` and its deprecated name `bodies`."</span><span class="p">)</span>
+            <span class="n">LOG</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Deprecation warning: the argument `bodies` of `fill_dataset` is deprecated, please use `body`."</span><span class="p">)</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"bodies"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">body</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"`fill_dataset` missing required argument: `body`."</span><span class="p">)</span>
+        <span class="n">problems</span> <span class="o">=</span> <span class="n">problems_from_dataset</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span>
         <span class="k">if</span> <span class="s1">'theta'</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
             <span class="n">results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve_all</span><span class="p">(</span><span class="n">problems</span><span class="p">,</span> <span class="n">keep_details</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="n">n_jobs</span><span class="p">,</span> <span class="n">n_threads</span><span class="o">=</span><span class="n">n_threads</span><span class="p">,</span> <span class="n">_check_wavelength</span><span class="o">=</span><span class="n">_check_wavelength</span><span class="p">,</span> <span class="n">progress_bar</span><span class="o">=</span><span class="n">progress_bar</span><span class="p">)</span>
             <span class="n">kochin</span> <span class="o">=</span> <span class="n">kochin_data_array</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">dataset</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s1">'theta'</span><span class="p">])</span>
