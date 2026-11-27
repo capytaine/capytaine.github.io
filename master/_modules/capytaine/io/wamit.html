@@ -420,7 +420,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">TextIO</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.post_pro.mean_drift_force</span><span class="w"> </span><span class="kn">import</span> <span class="n">_merge_far_field_mean_drift_variables</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.post_pro.mean_drift_force</span><span class="w"> </span><span class="kn">import</span> <span class="n">_far_field_mean_drift_force_from_legacy_variables</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -914,7 +914,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    drift_force : xarray.DataArray</span>
-<span class="sd">        The drift force DataArray with 'influenced_dof', 'wave_direction_k', and 'wave_direction_l' dimensions.</span>
+<span class="sd">        The drift force DataArray with 'influenced_dof', 'wave_direction', and 'other_wave_direction' dimensions.</span>
 <span class="sd">    filename : str</span>
 <span class="sd">        Output path for the .8 file.</span>
 <span class="sd">    length_scale : float</span>
@@ -928,8 +928,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">rho</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"rho"</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
     <span class="n">g</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"g"</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 
-    <span class="n">betas_k</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wave_direction_k"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-    <span class="n">betas_l</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wave_direction_l"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">betas_k</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wave_direction"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">betas_l</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"other_wave_direction"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">betas_k</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">betas_k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">betas_k</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">betas_l</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -959,7 +959,7 @@ window.runMermaid = runMermaid;</script>
                         <span class="c1"># k exponent: 1 for translational forces, 2 for rotational moments</span>
                         <span class="n">k_exp</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">dof_type</span> <span class="o">==</span> <span class="s2">"trans"</span> <span class="k">else</span> <span class="mi">2</span>
 
-                        <span class="n">value</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">sel</span><span class="p">({</span><span class="n">freq_key</span><span class="p">:</span> <span class="n">freq_val</span><span class="p">,</span> <span class="s2">"wave_direction_k"</span><span class="p">:</span> <span class="n">beta_k</span><span class="p">,</span> <span class="s2">"wave_direction_l"</span><span class="p">:</span> <span class="n">beta_l</span><span class="p">,</span> <span class="s2">"influenced_dof"</span><span class="p">:</span> <span class="n">dof_name</span><span class="p">})</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+                        <span class="n">value</span> <span class="o">=</span> <span class="n">drift_force</span><span class="o">.</span><span class="n">sel</span><span class="p">({</span><span class="n">freq_key</span><span class="p">:</span> <span class="n">freq_val</span><span class="p">,</span> <span class="s2">"wave_direction"</span><span class="p">:</span> <span class="n">beta_k</span><span class="p">,</span> <span class="s2">"other_wave_direction"</span><span class="p">:</span> <span class="n">beta_l</span><span class="p">,</span> <span class="s2">"influenced_dof"</span><span class="p">:</span> <span class="n">dof_name</span><span class="p">})</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 
                         <span class="c1"># Skip NaN values</span>
                         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
@@ -984,15 +984,17 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="export_wamit_8">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.io.wamit.html#capytaine.io.wamit.export_wamit_8">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">export_wamit_8</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">_export_wamit_mean_drift</span><span class="p">(</span>
-        <span class="n">_merge_far_field_mean_drift_variables</span><span class="p">(</span><span class="n">dataset</span><span class="p">)[</span><span class="s2">"drift_force"</span><span class="p">],</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-    <span class="p">)</span></div>
+    <span class="k">if</span> <span class="s2">"mean_drift_force_far_field"</span> <span class="ow">in</span> <span class="n">dataset</span><span class="p">:</span>
+        <span class="n">drift_force</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">[</span><span class="s2">"mean_drift_force_far_field"</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>  <span class="c1"># Output of the deprecated `far_field_mean_drift_force`</span>
+        <span class="n">drift_force</span> <span class="o">=</span> <span class="n">_far_field_mean_drift_force_from_legacy_variables</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_export_wamit_mean_drift</span><span class="p">(</span><span class="n">drift_force</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="export_wamit_9">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.io.wamit.html#capytaine.io.wamit.export_wamit_9">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">export_wamit_9</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">_export_wamit_mean_drift</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"near_field_mean_drift_force"</span><span class="p">],</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_export_wamit_mean_drift</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"mean_drift_force_near_field"</span><span class="p">],</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 
 <span class="c1">###############################################################################</span>

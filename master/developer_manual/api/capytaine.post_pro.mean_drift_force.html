@@ -50,46 +50,58 @@
 <span id="capytaine-post-pro-mean-drift-force-module"></span><h1>capytaine.post_pro.mean_drift_force module<a class="headerlink" href="#module-capytaine.post_pro.mean_drift_force" title="Link to this heading">¶</a></h1>
 <p>Computation of the mean drift force.</p>
 <dl class="py function">
-<dt class="sig sig-object py" id="capytaine.post_pro.mean_drift_force.far_field_mean_drift_force">
-<span class="sig-prename descclassname"><span class="pre">capytaine.post_pro.mean_drift_force.</span></span><span class="sig-name descname"><span class="pre">far_field_mean_drift_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/capytaine/post_pro/mean_drift_force.html#far_field_mean_drift_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capytaine.post_pro.mean_drift_force.far_field_mean_drift_force" title="Link to this definition">¶</a></dt>
-<dd><p>Compute the mean drift forces using far field formulation.
-Note that the forces are proportional to the square of the wave amplitude, but this implementation
-does not take into account the wave amplitude.</p>
+<dt class="sig sig-object py" id="capytaine.post_pro.mean_drift_force.compute_far_field_mean_drift_force">
+<span class="sig-prename descclassname"><span class="pre">capytaine.post_pro.mean_drift_force.</span></span><span class="sig-name descname"><span class="pre">compute_far_field_mean_drift_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rao</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/capytaine/post_pro/mean_drift_force.html#compute_far_field_mean_drift_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capytaine.post_pro.mean_drift_force.compute_far_field_mean_drift_force" title="Link to this definition">¶</a></dt>
+<dd><p>Compute the horizontal mean drift force using the far field formulation.</p>
+<p>The force is computed from the Kochin functions of the diffracted and radiated waves.
+Only the horizontal components (surge, sway and yaw) are available.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>X</strong> (<em>xarray DataArray</em>) – The motion RAO.</p></li>
-<li><p><strong>dataset</strong> (<em>xarray Dataset</em>) – This function supposes that variables named ‘kochin_diffraction’ and ‘kochin_radiation’ are in the dataset.</p></li>
+<li><p><strong>dataset</strong> (<em>xarray Dataset</em>) – The dataset of the diffraction and radiation results, including the Kochin functions
+<code class="docutils literal notranslate"><span class="pre">kochin_diffraction</span></code> and <code class="docutils literal notranslate"><span class="pre">kochin_radiation</span></code> (computed when <code class="docutils literal notranslate"><span class="pre">theta</span></code> is in the test matrix).
+The range of <code class="docutils literal notranslate"><span class="pre">theta</span></code> should cover [0, 2pi], and strictly include the wave directions.</p></li>
+<li><p><strong>rao</strong> (<em>xarray DataArray</em>) – The complex motion amplitude of the body per unit wave amplitude,
+as returned by <a class="reference internal" href="capytaine.post_pro.rao.html#capytaine.post_pro.rao.rao" title="capytaine.post_pro.rao.rao"><code class="xref py py-func docutils literal notranslate"><span class="pre">capytaine.post_pro.rao.rao()</span></code></a>.
+The frequency should be its first dimension.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>xarray Dataset</em> – The horizontal mean drift forces, depending on omega and the wave direction.</p>
+<dd class="field-even"><p><em>xarray Dataset</em> – A dataset with a <code class="docutils literal notranslate"><span class="pre">mean_drift_force_far_field</span></code> variable of dimensions
+<code class="docutils literal notranslate"><span class="pre">(freq,</span> <span class="pre">wave_direction,</span> <span class="pre">other_wave_direction,</span> <span class="pre">influenced_dof)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">freq</span></code> is the frequency dimension of <code class="docutils literal notranslate"><span class="pre">rao</span></code> and <code class="docutils literal notranslate"><span class="pre">influenced_dof</span></code> is
+<code class="docutils literal notranslate"><span class="pre">[&quot;Surge&quot;,</span> <span class="pre">&quot;Sway&quot;,</span> <span class="pre">&quot;Yaw&quot;]</span></code>.
+It follows the same convention as <a class="reference internal" href="#capytaine.post_pro.mean_drift_force.compute_near_field_mean_drift_force" title="capytaine.post_pro.mean_drift_force.compute_near_field_mean_drift_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_near_field_mean_drift_force()</span></code></a>:
+it is Hermitian in the two wave directions, and the term of the pair of waves
+<code class="docutils literal notranslate"><span class="pre">(wave_direction=k,</span> <span class="pre">other_wave_direction=l)</span></code> is multiplied by <code class="docutils literal notranslate"><span class="pre">a_k</span> <span class="pre">conj(a_l)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">a_k</span></code> is the complex amplitude of the wave <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="capytaine.post_pro.mean_drift_force.near_field_mean_drift_force">
-<span class="sig-prename descclassname"><span class="pre">capytaine.post_pro.mean_drift_force.</span></span><span class="sig-name descname"><span class="pre">near_field_mean_drift_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">first_order_motion_amplitude</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_pressure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/capytaine/post_pro/mean_drift_force.html#near_field_mean_drift_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capytaine.post_pro.mean_drift_force.near_field_mean_drift_force" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="capytaine.post_pro.mean_drift_force.compute_near_field_mean_drift_force">
+<span class="sig-prename descclassname"><span class="pre">capytaine.post_pro.mean_drift_force.</span></span><span class="sig-name descname"><span class="pre">compute_near_field_mean_drift_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rao</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_pressure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/capytaine/post_pro/mean_drift_force.html#compute_near_field_mean_drift_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capytaine.post_pro.mean_drift_force.compute_near_field_mean_drift_force" title="Link to this definition">¶</a></dt>
 <dd><p>Compute the mean drift force using the near field formulation.</p>
 <p>The force is the second-order part of the integral of the pressure on the moving body and along
 the waterline, for any dofs (rigid body motions or generalized modes with a gradient of motion).
-All the wave components have the same frequency, so all the terms of the result (for the same or for
-different wave directions) are at difference frequency zero, where the second-order potential does
-not contribute to the pressure.</p>
+Only the interaction between waves at the same frequency (with the same or with different wave directions)
+are considered and all the terms of the result are at difference-frequency zero,
+where the second-order potential does not contribute to the pressure.</p>
 <p>The first-order fields are evaluated from a dataset computed with the indirect method and
 <code class="docutils literal notranslate"><span class="pre">keep_details=True</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">solver.fill_dataset(test_matrix,</span> <span class="pre">body,</span> <span class="pre">keep_details=True)</span></code>),
 which stores the pressures and the source distributions on the body.
-Several wavelengths and dofs are taken into account at once.
+Several frequencies and dofs are taken into account at once.
 Only datasets with a single value of rho, g and water depth, and without forward speed, are supported.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>first_order_motion_amplitude</strong> (<em>xarray DataArray</em>) – The motion RAO, as returned by <a class="reference internal" href="capytaine.post_pro.rao.html#capytaine.post_pro.rao.rao" title="capytaine.post_pro.rao.rao"><code class="xref py py-func docutils literal notranslate"><span class="pre">capytaine.post_pro.rao.rao()</span></code></a>.</p></li>
-<li><p><strong>dataset</strong> (<em>xarray Dataset</em>) – The dataset of the diffraction and radiation results, for all the wavelengths
+<li><p><strong>dataset</strong> (<em>xarray Dataset</em>) – The dataset of the diffraction and radiation results, for all the wave frequencies
 and wave directions of interest, with the source distributions on the body
 (<code class="docutils literal notranslate"><span class="pre">sources_diffraction</span></code>, <code class="docutils literal notranslate"><span class="pre">sources_radiation</span></code>, and on the lid if any).</p></li>
 <li><p><strong>body</strong> (<em>FloatingBody or Multibody</em>) – The body of the dataset.</p></li>
+<li><p><strong>rao</strong> (<em>xarray DataArray</em>) – The complex motion amplitude of the body per unit wave amplitude,
+as returned by <a class="reference internal" href="capytaine.post_pro.rao.html#capytaine.post_pro.rao.rao" title="capytaine.post_pro.rao.rao"><code class="xref py py-func docutils literal notranslate"><span class="pre">capytaine.post_pro.rao.rao()</span></code></a>.</p></li>
 <li><p><strong>solver</strong> (<em>BEMSolver, optional</em>) – The solver evaluating the potential and its gradient from the source distributions.
 It is recommended to use the same one as the one used to compute the dataset.
 Default: initialize default <code class="docutils literal notranslate"><span class="pre">BEMSolver()</span></code>.</p></li>
@@ -99,31 +111,56 @@ Default: False.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><p><em>xarray Dataset</em> – A dataset with a <code class="docutils literal notranslate"><span class="pre">near_field_mean_drift_force</span></code> variable of shape
-<code class="docutils literal notranslate"><span class="pre">(nb_freq,</span> <span class="pre">nb_wave_direction,</span> <span class="pre">nb_wave_direction,</span> <span class="pre">nb_dofs)</span></code>.
+<dd class="field-even"><p><p><em>xarray Dataset</em> – A dataset with a <code class="docutils literal notranslate"><span class="pre">mean_drift_force_near_field</span></code> variable of dimensions
+<code class="docutils literal notranslate"><span class="pre">(freq,</span> <span class="pre">wave_direction,</span> <span class="pre">other_wave_direction,</span> <span class="pre">influenced_dof)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">freq</span></code> is the frequency dimension of the inputs (e.g. <code class="docutils literal notranslate"><span class="pre">omega</span></code> or <code class="docutils literal notranslate"><span class="pre">wavelength</span></code>).
+It is Hermitian in the two wave directions: the term of the pair of waves
+<code class="docutils literal notranslate"><span class="pre">(wave_direction=k,</span> <span class="pre">other_wave_direction=l)</span></code> is multiplied by <code class="docutils literal notranslate"><span class="pre">a_k</span> <span class="pre">conj(a_l)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">a_k</span></code> is the complex amplitude of the wave <code class="docutils literal notranslate"><span class="pre">k</span></code>.
 If the inputs have different frequencies, wave direction or dofs, the output is
 computed on their intersection.
 If <code class="docutils literal notranslate"><span class="pre">output_pressure</span></code> is True, the dataset also contains the following variables:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">pressure_hull_mean_drift</span></code>, of shape
-<code class="docutils literal notranslate"><span class="pre">(nb_freq,</span> <span class="pre">nb_wave_direction,</span> <span class="pre">nb_wave_direction,</span> <span class="pre">nb_hull_faces)</span></code>: the mean drift
+<li><p><code class="docutils literal notranslate"><span class="pre">pressure_hull_mean_drift</span></code>, of dimensions
+<code class="docutils literal notranslate"><span class="pre">(freq,</span> <span class="pre">wave_direction,</span> <span class="pre">other_wave_direction,</span> <span class="pre">hull_face)</span></code>: the mean drift
 pressure field on the hull. It has the same normalization as
-<code class="docutils literal notranslate"><span class="pre">near_field_mean_drift_force</span></code>: its diagonal is the mean pressure in a single wave of
+<code class="docutils literal notranslate"><span class="pre">mean_drift_force_near_field</span></code>: its diagonal is the mean pressure in a single wave of
 unit amplitude. It does not include the waterline term.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pressure_waterline_total</span></code>, of shape
-<code class="docutils literal notranslate"><span class="pre">(nb_freq,</span> <span class="pre">nb_wave_direction,</span> <span class="pre">nb_waterline_segments)</span></code>: the complex first-order
+<li><p><code class="docutils literal notranslate"><span class="pre">pressure_waterline_total</span></code>, of dimensions
+<code class="docutils literal notranslate"><span class="pre">(freq,</span> <span class="pre">wave_direction,</span> <span class="pre">waterline_segment)</span></code>: the complex first-order
 pressure <code class="docutils literal notranslate"><span class="pre">p</span></code> in the strip between the mean waterline and the free surface, at the
 middle of each segment of the waterline, for a wave of unit amplitude.
 It is the total pressure on the freely floating body: incident, diffracted and
-radiated (with the motion given by <code class="docutils literal notranslate"><span class="pre">first_order_motion_amplitude</span></code>) waves, as well as the hydrostatic pressure
-averaged over the height of the strip.</p></li>
+radiated (with the motion given by <code class="docutils literal notranslate"><span class="pre">rao</span></code>) waves,
+as well as the hydrostatic pressure averaged over the height of the strip.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">relative_elevation_waterline</span></code>, of the same shape: the complex first-order relative
 elevation <code class="docutils literal notranslate"><span class="pre">h</span></code> of the free surface with respect to the body, at the same points, for
-a wave of unit amplitude.</p></li>
+a wave of unit amplitude.
+These two first-order fields depend on a single wave direction. Their mean product
+for a pair of waves can be computed by renaming <code class="docutils literal notranslate"><span class="pre">wave_direction</span></code> to
+<code class="docutils literal notranslate"><span class="pre">other_wave_direction</span></code> in a copy of them (see cookbook example B10).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">mesh_waterline</span></code>, of shape <code class="docutils literal notranslate"><span class="pre">(nb_waterline_segments,</span> <span class="pre">2,</span> <span class="pre">3)</span></code>: the coordinates of
 the two ends of each segment of the waterline.</p></li>
 </ul>
 </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="capytaine.post_pro.mean_drift_force.far_field_mean_drift_force">
+<span class="sig-prename descclassname"><span class="pre">capytaine.post_pro.mean_drift_force.</span></span><span class="sig-name descname"><span class="pre">far_field_mean_drift_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/capytaine/post_pro/mean_drift_force.html#far_field_mean_drift_force"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#capytaine.post_pro.mean_drift_force.far_field_mean_drift_force" title="Link to this definition">¶</a></dt>
+<dd><p>Deprecated alias of <a class="reference internal" href="#capytaine.post_pro.mean_drift_force.compute_far_field_mean_drift_force" title="capytaine.post_pro.mean_drift_force.compute_far_field_mean_drift_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_far_field_mean_drift_force()</span></code></a>, with the output format of Capytaine 3.0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>X</strong> (<em>xarray DataArray</em>) – The motion RAO.</p></li>
+<li><p><strong>dataset</strong> (<em>xarray Dataset</em>) – This function supposes that variables named ‘kochin_diffraction’ and ‘kochin_radiation’ are in the dataset.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>xarray Dataset</em> – A dataset with the variables <code class="docutils literal notranslate"><span class="pre">drift_force_surge</span></code>, <code class="docutils literal notranslate"><span class="pre">drift_force_sway</span></code> and <code class="docutils literal notranslate"><span class="pre">drift_force_yaw</span></code>,
+of dimensions <code class="docutils literal notranslate"><span class="pre">(freq,</span> <span class="pre">wave_direction_k,</span> <span class="pre">wave_direction_l)</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
