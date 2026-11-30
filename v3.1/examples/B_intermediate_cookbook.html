@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Intermediate cookbook &#8212; capytaine 3.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <script src="../_static/documentation_options.js?v=dd1205ac"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="icon" href="../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Advanced cookbook" href="C_advanced_cookbook.html" />
+    <link rel="prev" title="Beginner’s cookbook" href="A_beginners_cookbook.html" />
+    <script defer data-domain="capytaine.github.io" src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+    
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+
+  </head>
+<body>
+
+  
+
+    <div class="document">
+    
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="intermediate-cookbook">
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">Intermediate cookbook</a><a class="headerlink" href="#intermediate-cookbook" title="Link to this heading">¶</a></h1>
+<p>This page contains several examples of Capytaine’s features, mostly focused on
+post-processing features such as reconstruction of the free surface elevation
+or computation of the Kochin functions.
+The scripts can be downloaded individually as Python files from the <a class="reference external" href="https://github.com/capytaine/capytaine/tree/v3.1.0/docs/user_manual/examples/">Github folder with examples for version 3.1.0</a>.</p>
+<nav class="contents" id="content">
+<p class="topic-title">Content</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#intermediate-cookbook" id="id1">Intermediate cookbook</a></p>
+<ul>
+<li><p><a class="reference internal" href="#b1-plot-pressure-on-hull" id="id2">B1. Plot pressure on hull</a></p></li>
+<li><p><a class="reference internal" href="#b2-haskind-s-relation" id="id3">B2. Haskind’s relation</a></p></li>
+<li><p><a class="reference internal" href="#b3-free-surface-elevation" id="id4">B3. Free surface elevation</a></p></li>
+<li><p><a class="reference internal" href="#b4-kochin-function" id="id5">B4. Kochin function</a></p></li>
+<li><p><a class="reference internal" href="#b5-plot-velocity-in-domain" id="id6">B5. Plot velocity in domain</a></p></li>
+<li><p><a class="reference internal" href="#b6-animated-free-surface-elevation" id="id7">B6. Animated free surface elevation</a></p></li>
+<li><p><a class="reference internal" href="#b7-animation-of-the-rao" id="id8">B7. Animation of the RAO</a></p></li>
+<li><p><a class="reference internal" href="#b8-pressure-field-for-zero-or-infinite-frequency" id="id9">B8. Pressure field for zero or infinite frequency</a></p></li>
+<li><p><a class="reference internal" href="#b9-mean-drift-force" id="id10">B9. Mean drift force</a></p></li>
+<li><p><a class="reference internal" href="#b10-mean-drift-pressure-field" id="id11">B10. Mean drift pressure field</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<section id="b1-plot-pressure-on-hull">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">B1. Plot pressure on hull</a><a class="headerlink" href="#b1-plot-pressure-on-hull" title="Link to this heading">¶</a></h2>
+<p>This example solves a BEM problem and display the computed pressure on the hull
+on a 3D view of the mesh.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_sphere</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">faces_max_radius</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span>
+    <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
+    <span class="n">lid_mesh</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate_lid</span><span class="p">(),</span>
+    <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">(</span><span class="n">rotation_center</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="p">)</span>
+
+<span class="n">pb</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">RadiationProblem</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="s2">"Surge"</span><span class="p">,</span> <span class="n">water_depth</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">pb</span><span class="p">,</span> <span class="n">keep_details</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">body</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">show</span><span class="p">(</span>
+        <span class="n">backend</span><span class="o">=</span><span class="s2">"matplotlib"</span><span class="p">,</span>
+        <span class="n">color_field</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">pressure_on_hull</span><span class="p">),</span>
+        <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s2">"viridis"</span><span class="p">),</span>  <span class="c1"># Colormap</span>
+        <span class="p">)</span>
+
+<span class="c1"># # Plotting also the (not physically meaningful) pressure on the lid</span>
+<span class="c1"># body.mesh_including_lid.show(</span>
+<span class="c1">#         backend="matplotlib",</span>
+<span class="c1">#         color_field=np.real(res.pressure),</span>
+<span class="c1">#         cmap=plt.get_cmap("viridis"),  # Colormap</span>
+<span class="c1">#         )</span>
+</pre></div>
+</div>
+</section>
+<section id="b2-haskind-s-relation">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">B2. Haskind’s relation</a><a class="headerlink" href="#b2-haskind-s-relation" title="Link to this heading">¶</a></h2>
+<p>This example computes the excitation force from the radiation potential
+using Haskind’s relation. The result is compared with the one obtained by
+direct integration of the potentials from incident waves and from the
+diffraction problem.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bem.airy_waves</span><span class="w"> </span><span class="kn">import</span> <span class="n">airy_waves_potential</span><span class="p">,</span> <span class="n">airy_waves_velocity</span><span class="p">,</span> <span class="n">froude_krylov_force</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="mf">1.</span>
+<span class="n">draft</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">depth</span> <span class="o">=</span> <span class="mf">10.</span>
+<span class="n">omega</span> <span class="o">=</span> <span class="mf">1.</span>
+<span class="n">rho</span> <span class="o">=</span> <span class="mi">1000</span>
+
+<span class="c1"># Define geometry and heave degree of freedom</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span>
+        <span class="n">mesh</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">mesh_vertical_cylinder</span><span class="p">(</span>
+            <span class="n">length</span><span class="o">=</span><span class="mi">2</span><span class="o">*</span><span class="n">draft</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span>
+            <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+            <span class="p">))</span>
+<span class="n">body</span><span class="o">.</span><span class="n">add_translation_dof</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'Heave'</span><span class="p">)</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+
+<span class="c1"># Define and solve the diffraction and radiation problems</span>
+<span class="n">diff_problem</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">DiffractionProblem</span><span class="p">(</span><span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">water_depth</span><span class="o">=</span><span class="n">depth</span><span class="p">,</span>
+                                      <span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">,</span> <span class="n">wave_direction</span><span class="o">=</span><span class="mf">0.</span><span class="p">)</span>
+<span class="n">rad_problem</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">RadiationProblem</span><span class="p">(</span><span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">water_depth</span><span class="o">=</span><span class="n">depth</span><span class="p">,</span>
+                                   <span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">,</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="s1">'Heave'</span><span class="p">)</span>
+
+<span class="n">diff_solution</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">diff_problem</span><span class="p">)</span>
+<span class="n">rad_solution</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">rad_problem</span><span class="p">)</span>
+
+
+<span class="c1"># Read mesh properties</span>
+<span class="n">faces_centers</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">faces_centers</span>
+<span class="n">faces_normals</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">faces_normals</span>
+<span class="n">faces_areas</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">faces_areas</span>
+
+<span class="c1"># Computation from the diffraction solution (Capytaine)</span>
+<span class="n">FK</span> <span class="o">=</span> <span class="n">froude_krylov_force</span><span class="p">(</span><span class="n">diff_problem</span><span class="p">)[</span><span class="s1">'Heave'</span><span class="p">]</span>
+<span class="n">diff_force</span> <span class="o">=</span> <span class="n">diff_solution</span><span class="o">.</span><span class="n">forces</span><span class="p">[</span><span class="s1">'Heave'</span><span class="p">]</span>
+
+<span class="c1"># Get potentials</span>
+<span class="n">phi_inc</span> <span class="o">=</span> <span class="n">airy_waves_potential</span><span class="p">(</span><span class="n">faces_centers</span><span class="p">,</span> <span class="n">diff_problem</span><span class="p">)</span>
+<span class="n">v_inc</span> <span class="o">=</span> <span class="n">airy_waves_velocity</span><span class="p">(</span><span class="n">faces_centers</span><span class="p">,</span> <span class="n">diff_problem</span><span class="p">)</span>
+<span class="n">phi_rad</span> <span class="o">=</span> <span class="n">rad_solution</span><span class="o">.</span><span class="n">potential</span>
+
+<span class="c1"># Indirect computation from the radiation solution, via the Haskind relation</span>
+<span class="n">integrand</span> <span class="o">=</span> <span class="o">-</span> <span class="p">(</span><span class="n">phi_inc</span> <span class="o">*</span> <span class="n">faces_normals</span><span class="p">[:,</span><span class="mi">2</span><span class="p">]</span>
+              <span class="o">-</span> <span class="mi">1</span><span class="n">j</span><span class="o">/</span><span class="n">omega</span> <span class="o">*</span> <span class="n">phi_rad</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">v_inc</span><span class="nd">@faces_normals</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+<span class="n">F_hask</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">omega</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">integrand</span><span class="o">*</span><span class="n">faces_areas</span><span class="p">)</span>
+
+<span class="c1"># Direct integration of the potentials</span>
+<span class="n">diff_force_recomputed</span> <span class="o">=</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">omega</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
+                        <span class="n">diff_solution</span><span class="o">.</span><span class="n">potential</span><span class="o">*</span><span class="n">faces_areas</span><span class="o">*</span><span class="n">faces_normals</span><span class="p">[:,</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">FK_recomputed</span> <span class="o">=</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">omega</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
+                        <span class="n">phi_inc</span><span class="o">*</span><span class="n">faces_areas</span><span class="o">*</span><span class="n">faces_normals</span><span class="p">[:,</span><span class="mi">2</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Result from Capytaine = '</span><span class="p">,</span> <span class="n">FK</span> <span class="o">+</span> <span class="n">diff_force</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Result from recomputed direct integration'</span><span class="p">,</span>
+        <span class="n">FK_recomputed</span> <span class="o">+</span> <span class="n">diff_force_recomputed</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Result from Haskind relation = '</span><span class="p">,</span> <span class="n">F_hask</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="b3-free-surface-elevation">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">B3. Free surface elevation</a><a class="headerlink" href="#b3-free-surface-elevation" title="Link to this heading">¶</a></h2>
+<p>This example computes the free surface elevation as a post-processing step of
+a diffraction problem.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bem.airy_waves</span><span class="w"> </span><span class="kn">import</span> <span class="n">airy_waves_free_surface_elevation</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_sphere</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span> <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">())</span>
+
+<span class="n">pb</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">DiffractionProblem</span><span class="p">(</span><span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">wave_direction</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">wavelength</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">pb</span><span class="p">)</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+<span class="n">fse</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">compute_free_surface_elevation</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>
+<span class="n">incoming_fse</span> <span class="o">=</span> <span class="n">airy_waves_free_surface_elevation</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">grid</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">fse</span> <span class="o">+</span> <span class="n">incoming_fse</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">Circle</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">radius</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Wave crests and troughs at t=0 seen from above"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="b4-kochin-function">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">B4. Kochin function</a><a class="headerlink" href="#b4-kochin-function" title="Link to this heading">¶</a></h2>
+<p>This example computes the Kochin function for a surging buoy and plot the
+results.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+
+<span class="n">cpt</span><span class="o">.</span><span class="n">set_logging</span><span class="p">(</span><span class="s1">'INFO'</span><span class="p">)</span>
+
+<span class="c1"># SET UP THE MESH</span>
+<span class="n">buoy</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span>
+        <span class="n">mesh</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">mesh_vertical_cylinder</span><span class="p">(</span>
+            <span class="n">radius</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">),</span>
+            <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+            <span class="p">))</span>
+<span class="n">buoy</span><span class="o">.</span><span class="n">add_translation_dof</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Surge"</span><span class="p">)</span>
+
+<span class="c1"># SOLVE THE BEM PROBLEMS AND COMPUTE THE KOCHIN FUNCTIONS</span>
+<span class="n">theta_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">pi</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+<span class="n">omega_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="n">test_matrix</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">coords</span><span class="o">=</span><span class="p">{</span>
+    <span class="s1">'omega'</span><span class="p">:</span> <span class="n">omega_range</span><span class="p">,</span> <span class="s1">'theta'</span><span class="p">:</span> <span class="n">theta_range</span><span class="p">,</span> <span class="s1">'radiating_dof'</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Surge"</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">fill_dataset</span><span class="p">(</span><span class="n">test_matrix</span><span class="p">,</span> <span class="n">buoy</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">(),</span> <span class="n">hydrostatics</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1"># PLOT THE KOCHIN FUNCTION</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">()</span>
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">dataset</span><span class="o">.</span><span class="n">swap_dims</span><span class="p">({</span><span class="s1">'omega'</span><span class="p">:</span> <span class="s1">'wavenumber'</span><span class="p">})</span>  <span class="c1"># Use wavenumber to index data</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s1">'wavenumber'</span><span class="p">]:</span>
+    <span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s1">'kochin_radiation'</span><span class="p">]</span>
+     <span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">radiating_dof</span><span class="o">=</span><span class="s2">"Surge"</span><span class="p">,</span> <span class="n">wavenumber</span><span class="o">=</span><span class="n">k</span><span class="p">)</span>
+     <span class="o">.</span><span class="n">real</span>
+     <span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s1">'theta'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"k=</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> m¯¹"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Real part of the Kochin function as a function of theta"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="b5-plot-velocity-in-domain">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">B5. Plot velocity in domain</a><a class="headerlink" href="#b5-plot-velocity-in-domain" title="Link to this heading">¶</a></h2>
+<p>This example reconstruct the velocity field in the domain and display it
+using matplotlib.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+
+<span class="c1"># Solve the potential flow problems</span>
+<span class="n">radius</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_horizontal_cylinder</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="n">radius</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span> <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">())</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve_all</span><span class="p">([</span><span class="n">cpt</span><span class="o">.</span><span class="n">RadiationProblem</span><span class="p">(</span><span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">omega</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="n">dof</span><span class="p">)</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="p">])</span>
+
+<span class="c1"># Define a set of points in the fluid on which the fluid velocities will be computed</span>
+<span class="n">Y</span><span class="p">,</span> <span class="n">Z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">3.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">Y</span><span class="o">.</span><span class="n">size</span><span class="p">),</span> <span class="n">Y</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">Z</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span><span class="o">.</span><span class="n">T</span>
+<span class="c1"># Filter out points that are inside the floating body</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">]</span> <span class="k">for</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="ow">in</span> <span class="n">points</span> <span class="k">if</span> <span class="n">y</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">z</span><span class="o">**</span><span class="mi">2</span> <span class="o">&gt;</span> <span class="n">radius</span><span class="o">**</span><span class="mi">2</span><span class="p">])</span>
+
+<span class="c1"># Compute the velocity field for each of the result object, that is each of the radiating dof</span>
+<span class="n">velocities</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+    <span class="n">velocities</span><span class="p">[</span><span class="n">res</span><span class="o">.</span><span class="n">radiating_dof</span><span class="p">]</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">compute_velocity</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">dof</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axs</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="p">[</span><span class="s2">"Sway"</span><span class="p">,</span> <span class="s2">"Heave"</span><span class="p">]):</span>
+    <span class="c1"># Display the arrows of the velocity</span>
+    <span class="n">y_velocities</span> <span class="o">=</span> <span class="o">-</span><span class="n">velocities</span><span class="p">[</span><span class="n">dof</span><span class="p">][:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imag</span>
+    <span class="n">z_velocities</span> <span class="o">=</span> <span class="o">-</span><span class="n">velocities</span><span class="p">[</span><span class="n">dof</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imag</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">quiver</span><span class="p">(</span><span class="n">points</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">points</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">y_velocities</span><span class="p">,</span> <span class="n">z_velocities</span><span class="p">,</span> <span class="n">angles</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'equal'</span><span class="p">)</span>
+
+    <span class="c1"># Display the boundary of the floating body</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">radius</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">radius</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">dof</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="b6-animated-free-surface-elevation">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">B6. Animated free surface elevation</a><a class="headerlink" href="#b6-animated-free-surface-elevation" title="Link to this heading">¶</a></h2>
+<p>This example solves a diffraction problem, it computes the free surface
+elevation and shows it as a 3D animation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""This example shows how to animate the free surface elevation and pressure on a floating body using vedo."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bem.airy_waves</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">airy_waves_free_surface_elevation</span><span class="p">,</span>
+    <span class="n">airy_waves_pressure</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.ui.vedo_animations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Animation</span>
+
+
+<span class="c1"># Parameters</span>
+<span class="n">omega</span> <span class="o">=</span> <span class="mf">3.0</span>
+<span class="n">T</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">omega</span>
+
+
+<span class="c1">## RESOLUTION WITH CAPYTAINE</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">angle</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">3</span><span class="p">]</span>
+<span class="p">]</span>
+<span class="n">meshes</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_vertical_cylinder</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">faces_max_radius</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">positions</span>
+<span class="p">]</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">Mesh</span><span class="o">.</span><span class="n">join_meshes</span><span class="p">(</span><span class="o">*</span><span class="n">meshes</span><span class="p">)</span>
+<span class="n">sphere</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">(),</span> <span class="n">lid_mesh</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate_lid</span><span class="p">())</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">diffraction_problem</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">DiffractionProblem</span><span class="p">(</span><span class="n">body</span><span class="o">=</span><span class="n">sphere</span><span class="p">,</span> <span class="n">wave_direction</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Solving the diffraction problem..."</span><span class="p">)</span>
+<span class="n">diffraction_result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">diffraction_problem</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Diffraction problem solved."</span><span class="p">)</span>
+
+
+<span class="c1">## POST-PROCESSING THE PRESSURE AND FREE SURFACE ELEVATION</span>
+<span class="n">free_surface_mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_rectangle</span><span class="p">(</span>
+    <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">),</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">amplitude</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Computing the free surface elevation and pressure..."</span><span class="p">)</span>
+<span class="n">diffraction_elevation_at_faces</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="p">(</span>
+    <span class="n">solver</span><span class="o">.</span><span class="n">compute_free_surface_elevation</span><span class="p">(</span><span class="n">free_surface_mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">diffraction_result</span><span class="p">)</span>
+    <span class="o">+</span> <span class="n">airy_waves_free_surface_elevation</span><span class="p">(</span><span class="n">free_surface_mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">diffraction_problem</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">pressure_on_sphere</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="p">(</span>
+    <span class="n">solver</span><span class="o">.</span><span class="n">compute_pressure</span><span class="p">(</span><span class="n">sphere</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">diffraction_result</span><span class="p">)</span>
+    <span class="o">+</span> <span class="n">airy_waves_pressure</span><span class="p">(</span><span class="n">sphere</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">diffraction_problem</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Free surface elevation and pressure computed."</span><span class="p">)</span>
+
+
+<span class="c1">## ANIMATION WITH VEDO</span>
+<span class="n">anim</span> <span class="o">=</span> <span class="n">Animation</span><span class="p">(</span><span class="n">loop_duration</span><span class="o">=</span><span class="n">T</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+<span class="n">anim</span><span class="o">.</span><span class="n">add_body</span><span class="p">(</span><span class="n">sphere</span><span class="p">,</span> <span class="n">vertices_pressure</span><span class="o">=</span><span class="n">pressure_on_sphere</span><span class="p">)</span>
+<span class="n">anim</span><span class="o">.</span><span class="n">add_free_surface</span><span class="p">(</span><span class="n">free_surface_mesh</span><span class="p">,</span> <span class="n">vertices_elevation</span><span class="o">=</span><span class="n">diffraction_elevation_at_faces</span><span class="p">)</span>
+<span class="n">anim</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"diffraction.mp4"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">512</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="b7-animation-of-the-rao">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">B7. Animation of the RAO</a><a class="headerlink" href="#b7-animation-of-the-rao" title="Link to this heading">¶</a></h2>
+<p>This script generates the animation of the RAO motion for a wave incoming in front of a ship,
+such as the one used on the main page of this documentation.
+This script requires the mesh of the ship <code class="code docutils literal notranslate"><span class="pre">boat_200.mar</span></code>. It can be
+downloaded from: <a class="reference external" href="https://raw.githubusercontent.com/capytaine/capytaine/master/docs/examples/src/boat_200.mar">https://raw.githubusercontent.com/capytaine/capytaine/master/docs/examples/src/boat_200.mar</a></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bem.airy_waves</span><span class="w"> </span><span class="kn">import</span> <span class="n">airy_waves_free_surface_elevation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.ui.vedo_animations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Animation</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">vedo</span><span class="w"> </span><span class="kn">import</span> <span class="n">Light</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearSegmentedColormap</span>
+
+<span class="c1"># Colors of the Capytaine logo</span>
+<span class="n">NAVY</span><span class="p">,</span> <span class="n">GOLD</span> <span class="o">=</span> <span class="s2">"#21355d"</span><span class="p">,</span> <span class="s2">"#fbc02d"</span>
+<span class="c1"># Lighter colormap for the waves, inspired by the logo colors, such that the</span>
+<span class="c1"># dark boat stands out. The warm grey avoids going through green between blue and gold.</span>
+<span class="n">WAVES_CMAP</span> <span class="o">=</span> <span class="n">LinearSegmentedColormap</span><span class="o">.</span><span class="n">from_list</span><span class="p">(</span><span class="s2">"capytaine_waves"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"#5a7aa6"</span><span class="p">,</span> <span class="s2">"#4dbde0"</span><span class="p">,</span> <span class="s2">"#c4bfb6"</span><span class="p">,</span> <span class="s2">"#f2cf6a"</span><span class="p">])</span>
+
+
+<span class="n">bem_solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate_boat</span><span class="p">():</span>
+    <span class="n">boat_mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">load_mesh</span><span class="p">(</span><span class="s2">"docs/examples/src/boat_200.mar"</span><span class="p">,</span> <span class="n">file_format</span><span class="o">=</span><span class="s2">"mar"</span><span class="p">)</span>
+    <span class="n">boat</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span>
+            <span class="n">mesh</span><span class="o">=</span><span class="n">boat_mesh</span><span class="p">,</span>
+            <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">(</span><span class="n">rotation_center</span><span class="o">=</span><span class="n">boat_mesh</span><span class="o">.</span><span class="n">center_of_buoyancy</span><span class="p">),</span>
+            <span class="n">center_of_mass</span> <span class="o">=</span> <span class="n">boat_mesh</span><span class="o">.</span><span class="n">center_of_buoyancy</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="n">boat</span><span class="o">.</span><span class="n">inertia_matrix</span> <span class="o">=</span> <span class="n">boat</span><span class="o">.</span><span class="n">compute_rigid_body_inertia</span><span class="p">()</span> <span class="o">/</span> <span class="mi">40</span> <span class="c1"># Artificially lower to have a more appealing animation</span>
+    <span class="k">return</span> <span class="n">boat</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">setup_animation</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">omega</span><span class="p">,</span> <span class="n">wave_amplitude</span><span class="p">,</span> <span class="n">wave_direction</span><span class="p">):</span>
+    <span class="c1"># SOLVE BEM PROBLEMS</span>
+    <span class="n">radiation_problems</span> <span class="o">=</span> <span class="p">[</span><span class="n">cpt</span><span class="o">.</span><span class="n">RadiationProblem</span><span class="p">(</span><span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">(),</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="n">dof</span><span class="p">)</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="p">]</span>
+    <span class="n">radiation_results</span> <span class="o">=</span> <span class="n">bem_solver</span><span class="o">.</span><span class="n">solve_all</span><span class="p">(</span><span class="n">radiation_problems</span><span class="p">)</span>
+    <span class="n">diffraction_problem</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">DiffractionProblem</span><span class="p">(</span><span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">(),</span> <span class="n">wave_direction</span><span class="o">=</span><span class="n">wave_direction</span><span class="p">)</span>
+    <span class="n">diffraction_result</span> <span class="o">=</span> <span class="n">bem_solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">diffraction_problem</span><span class="p">)</span>
+
+    <span class="n">dataset</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">assemble_dataset</span><span class="p">(</span><span class="n">radiation_results</span> <span class="o">+</span> <span class="p">[</span><span class="n">diffraction_result</span><span class="p">])</span>
+    <span class="n">rao</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">post_pro</span><span class="o">.</span><span class="n">rao</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">wave_direction</span><span class="o">=</span><span class="n">wave_direction</span><span class="p">)</span>
+
+    <span class="c1"># COMPUTE FREE SURFACE ELEVATION</span>
+    <span class="c1"># Compute the diffracted wave pattern</span>
+    <span class="n">incoming_waves_elevation</span> <span class="o">=</span> <span class="n">airy_waves_free_surface_elevation</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">diffraction_result</span><span class="p">)</span>
+    <span class="n">diffraction_elevation</span> <span class="o">=</span> <span class="n">bem_solver</span><span class="o">.</span><span class="n">compute_free_surface_elevation</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">diffraction_result</span><span class="p">)</span>
+
+    <span class="c1"># Compute the wave pattern radiated by the RAO</span>
+    <span class="n">radiation_elevations_per_dof</span> <span class="o">=</span> <span class="p">{</span><span class="n">res</span><span class="o">.</span><span class="n">radiating_dof</span><span class="p">:</span> <span class="n">bem_solver</span><span class="o">.</span><span class="n">compute_free_surface_elevation</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span> <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">radiation_results</span><span class="p">}</span>
+    <span class="n">radiation_elevation</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">rao</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">,</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="n">dof</span><span class="p">)</span><span class="o">.</span><span class="n">data</span> <span class="o">*</span> <span class="n">radiation_elevations_per_dof</span><span class="p">[</span><span class="n">dof</span><span class="p">]</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="p">)</span>
+
+    <span class="c1"># SET UP ANIMATION</span>
+    <span class="c1"># Compute the motion of each face of the mesh for the animation</span>
+    <span class="n">dofs_vertices_motions</span> <span class="o">=</span> <span class="p">{</span><span class="n">dof</span><span class="p">:</span> <span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="p">[</span><span class="n">dof</span><span class="p">]</span><span class="o">.</span><span class="n">evaluate_motion_at_points</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">)</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="p">}</span>
+    <span class="n">rao_vertices_motion</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">rao</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">omega</span><span class="o">=</span><span class="n">omega</span><span class="p">,</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="n">dof</span><span class="p">)</span><span class="o">.</span><span class="n">data</span> <span class="o">*</span> <span class="n">dofs_vertices_motions</span><span class="p">[</span><span class="n">dof</span><span class="p">]</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="p">)</span>
+
+    <span class="c1"># Set up scene</span>
+    <span class="n">animation</span> <span class="o">=</span> <span class="n">Animation</span><span class="p">(</span><span class="n">loop_duration</span><span class="o">=</span><span class="mi">2</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="n">omega</span><span class="p">)</span>
+    <span class="n">animation</span><span class="o">.</span><span class="n">add_body</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">vertices_motion</span><span class="o">=</span><span class="n">wave_amplitude</span><span class="o">*</span><span class="n">rao_vertices_motion</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">NAVY</span><span class="p">,</span> <span class="n">edge_color</span><span class="o">=</span><span class="n">GOLD</span><span class="p">)</span>
+    <span class="n">animation</span><span class="o">.</span><span class="n">add_free_surface</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">wave_amplitude</span> <span class="o">*</span> <span class="p">(</span><span class="n">incoming_waves_elevation</span> <span class="o">+</span> <span class="n">diffraction_elevation</span> <span class="o">+</span> <span class="n">radiation_elevation</span><span class="p">),</span>
+                               <span class="n">cmap</span><span class="o">=</span><span class="n">WAVES_CMAP</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">animation</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">generate_boat</span><span class="p">()</span>
+    <span class="n">fs</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_rectangle</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">),</span> <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+
+    <span class="n">anim</span> <span class="o">=</span> <span class="n">setup_animation</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">omega</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">wave_amplitude</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">wave_direction</span><span class="o">=</span><span class="n">pi</span><span class="p">)</span>
+
+    <span class="n">params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">camera</span><span class="o">=</span><span class="p">{</span><span class="s2">"pos"</span><span class="p">:</span> <span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">100</span><span class="p">)},</span>
+        <span class="n">lights</span><span class="o">=</span><span class="p">[</span><span class="n">Light</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span> <span class="n">intensity</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)],</span>
+        <span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">960</span><span class="p">,</span> <span class="mi">720</span><span class="p">),</span>  <span class="c1"># Multiple of 16 to avoid resizing by the video encoder</span>
+        <span class="n">axes</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># anim.run(**params)</span>
+    <span class="n">anim</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"animated_boat.mp4"</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">)</span>  <span class="c1"># Used as docs/_static/front_page_animation.mp4</span>
+</pre></div>
+</div>
+</section>
+<section id="b8-pressure-field-for-zero-or-infinite-frequency">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">B8. Pressure field for zero or infinite frequency</a><a class="headerlink" href="#b8-pressure-field-for-zero-or-infinite-frequency" title="Link to this heading">¶</a></h2>
+<p>The computations for zero and infinite frequencies are tricky, because several magnitudes such as the pressure are zero or infinity, but they can be expressed as <span class="math notranslate nohighlight">\(\omega\)</span> or <span class="math notranslate nohighlight">\(\omega^2\)</span> times some finite value.
+The example below shows an example of extracting this value.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+
+<span class="c1"># Initialize an example mesh and test case.</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_sphere</span><span class="p">()</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">(</span><span class="n">rotation_center</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span>
+
+<span class="n">pb</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">RadiationProblem</span><span class="p">(</span><span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">omega</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">radiating_dof</span><span class="o">=</span><span class="s2">"Heave"</span><span class="p">)</span>
+<span class="c1"># Zero and infinity are accepted values for "omega", as well as for "period", "wavelength" and "wavenumber"</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">pb</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Heave-heave added mass: </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">added_mass</span><span class="p">[</span><span class="s1">'Heave'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">pressure</span><span class="p">)</span>
+<span class="c1"># p is a custom Python object storing the pressure on each panel</span>
+
+<span class="n">i_panel</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Some panel for testing</span>
+
+<span class="c1"># All pressures are actually infinite</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pressure on panel </span><span class="si">{</span><span class="n">i_panel</span><span class="si">}</span><span class="s2">:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">i_panel</span><span class="p">]))</span>
+
+<span class="c1"># However p/omega^2 is finite (hence the finite added mass)</span>
+<span class="n">p_over_omega2</span> <span class="o">=</span> <span class="n">p</span><span class="o">/</span><span class="n">pb</span><span class="o">.</span><span class="n">omega</span><span class="o">**</span><span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pressure/omega^2 on panel </span><span class="si">{</span><span class="n">i_panel</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">p_over_omega2</span><span class="p">[</span><span class="n">i_panel</span><span class="p">]</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="b9-mean-drift-force">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">B9. Mean drift force</a><a class="headerlink" href="#b9-mean-drift-force" title="Link to this heading">¶</a></h2>
+<p>This example computes the mean drift force on a floating box with both the near field and the far field formulations, and compares them.
+The near field mean drift force is still an experimental feature, whose interface may change in the future.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_parallelepiped</span><span class="p">(</span><span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span> <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">(),</span> <span class="n">center_of_mass</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+
+<span class="n">wave_direction</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">]</span>
+<span class="n">test_matrix</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">coords</span><span class="o">=</span><span class="p">{</span>
+    <span class="s1">'wavenumber'</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span>
+    <span class="s1">'wave_direction'</span><span class="p">:</span> <span class="n">wave_direction</span><span class="p">,</span>
+    <span class="s1">'theta'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>  <span class="c1"># For far-field mean-drift-force.</span>
+    <span class="s1">'radiating_dof'</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<span class="p">})</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">fill_dataset</span><span class="p">(</span><span class="n">test_matrix</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">keep_details</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">rao</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">post_pro</span><span class="o">.</span><span class="n">rao</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+<span class="n">nf_mdf</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">compute_near_field_mean_drift_force</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">rao</span><span class="o">=</span><span class="n">rao</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="n">solver</span><span class="p">)</span>
+<span class="n">ff_mdf</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">compute_far_field_mean_drift_force</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">rao</span><span class="o">=</span><span class="n">rao</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">printoptions</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Surge'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Far field: "</span><span class="p">,</span> <span class="n">ff_mdf</span><span class="p">[</span><span class="s1">'mean_drift_force_far_field'</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">influenced_dof</span><span class="o">=</span><span class="s1">'Surge'</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Near field: "</span><span class="p">,</span> <span class="n">nf_mdf</span><span class="p">[</span><span class="s1">'mean_drift_force_near_field'</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">influenced_dof</span><span class="o">=</span><span class="s1">'Surge'</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Yaw'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Far field: "</span><span class="p">,</span> <span class="n">ff_mdf</span><span class="p">[</span><span class="s1">'mean_drift_force_far_field'</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">influenced_dof</span><span class="o">=</span><span class="s1">'Yaw'</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Near field: "</span><span class="p">,</span> <span class="n">nf_mdf</span><span class="p">[</span><span class="s1">'mean_drift_force_near_field'</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">influenced_dof</span><span class="o">=</span><span class="s1">'Yaw'</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="b10-mean-drift-pressure-field">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">B10. Mean drift pressure field</a><a class="headerlink" href="#b10-mean-drift-pressure-field" title="Link to this heading">¶</a></h2>
+<p>This example extracts the pressure fields from the near field mean drift force computation, for a sea made of two waves with the same frequency:
+the first-order pressure on the hull, the mean drift pressure on the hull, and the waterline term spread along a semi-elliptic profile around the mean waterline.
+They are plotted on the mesh of the whole box, and the first-order pressure is animated over a wave period.
+To save the animation as a video, uncomment the call to <code class="docutils literal notranslate"><span class="pre">anim.save</span></code> (requires <a class="reference external" href="https://ffmpeg.org/">ffmpeg</a>).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Example of extracting mean drift force pressure field from mean drift computation in Capytaine.</span>
+<span class="sd">The whole file is heavily using DataArray, such that the meaning of each array dimension are explicit, for teaching purpose.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.animation</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">animation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">cKDTree</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">capytaine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cpt</span>
+
+<span class="n">full_mesh</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">mesh_parallelepiped</span><span class="p">(</span><span class="n">resolution</span><span class="o">=</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">full_mesh</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">FloatingBody</span><span class="p">(</span>
+    <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
+    <span class="n">lid_mesh</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate_lid</span><span class="p">(),</span>
+    <span class="n">dofs</span><span class="o">=</span><span class="n">cpt</span><span class="o">.</span><span class="n">rigid_body_dofs</span><span class="p">(</span><span class="n">rotation_center</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+    <span class="n">center_of_mass</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">test_matrix</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">coords</span><span class="o">=</span><span class="p">{</span>
+    <span class="s1">'wavelength'</span><span class="p">:</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">],</span>
+    <span class="s1">'wave_direction'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">3</span><span class="p">],</span>
+    <span class="s1">'radiating_dof'</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<span class="p">})</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">BEMSolver</span><span class="p">()</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">fill_dataset</span><span class="p">(</span><span class="n">test_matrix</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">keep_details</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">rao</span> <span class="o">=</span> <span class="n">cpt</span><span class="o">.</span><span class="n">post_pro</span><span class="o">.</span><span class="n">rao</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">cpt</span><span class="o">.</span><span class="n">compute_near_field_mean_drift_force</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">rao</span><span class="o">=</span><span class="n">rao</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="n">solver</span><span class="p">,</span> <span class="n">output_pressure</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+<span class="c1"># The sea is made of the two waves, with the same frequency.</span>
+<span class="c1"># Their complex amplitudes set their heights and their phases (at the origin, at t=0).</span>
+<span class="n">amplitude</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.05</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">3</span><span class="p">)]]),</span>
+    <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"wavelength"</span><span class="p">,</span> <span class="s2">"wave_direction"</span><span class="p">],</span>
+    <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"wavelength"</span><span class="p">:</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wavelength"</span><span class="p">],</span> <span class="s2">"wave_direction"</span><span class="p">:</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wave_direction"</span><span class="p">]}</span>
+<span class="p">)</span>
+
+<span class="c1"># Pressures on the immersed hull, transferred to the faces of the full mesh</span>
+<span class="c1"># without interpolation (nearest neighbors), setting zero on the emerged part.</span>
+<span class="n">distance</span><span class="p">,</span> <span class="n">immersed_face</span> <span class="o">=</span> <span class="n">cKDTree</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">full_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">)</span>
+<span class="n">immersed_face</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">immersed_face</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span>
+<span class="n">is_immersed</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">distance</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">remap_from_mesh_to_full_mesh</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">hull_face</span><span class="o">=</span><span class="n">immersed_face</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">is_immersed</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+
+<span class="c1"># ============================ FIRST ORDER PRESSURE ============================</span>
+<span class="n">first_order_pressure</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">amplitude</span> <span class="o">*</span> <span class="p">(</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_diffraction"</span><span class="p">]</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_incident"</span><span class="p">]</span>
+        <span class="o">+</span> <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_radiation"</span><span class="p">]</span> <span class="o">*</span> <span class="n">rao</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">"radiating_dof"</span><span class="p">)</span>
+        <span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="p">[</span><span class="s2">"wave_direction"</span><span class="p">])</span>
+<span class="c1"># dims = (wavelength, hull_face)</span>
+<span class="n">first_order_pressure_full_mesh</span> <span class="o">=</span> <span class="n">remap_from_mesh_to_full_mesh</span><span class="p">(</span><span class="n">first_order_pressure</span><span class="p">)</span>
+<span class="c1"># dims = (wavelength, full_mesh_face)</span>
+
+
+<span class="c1"># ========================= SECOND ORDER HULL PRESSURE =========================</span>
+<span class="c1"># Sum over all pairs of waves of the difference-frequency QTF</span>
+<span class="n">amplitude_kl</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">conjugate</span><span class="p">(</span><span class="n">amplitude</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"wave_direction"</span><span class="p">:</span> <span class="s2">"other_wave_direction"</span><span class="p">}))</span>
+<span class="n">mean_drift_hull_pressure_per_pair_of_waves</span> <span class="o">=</span> <span class="n">amplitude_kl</span> <span class="o">*</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_hull_mean_drift"</span><span class="p">]</span>
+<span class="n">mean_drift_hull_pressure</span> <span class="o">=</span> <span class="n">mean_drift_hull_pressure_per_pair_of_waves</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="p">[</span><span class="s2">"wave_direction"</span><span class="p">,</span> <span class="s2">"other_wave_direction"</span><span class="p">])</span>
+<span class="c1"># dims = (wavelength, hull_face)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">mean_drift_hull_pressure</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">imag</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-10</span>
+<span class="n">mean_drift_hull_pressure</span> <span class="o">=</span> <span class="n">mean_drift_hull_pressure</span><span class="o">.</span><span class="n">real</span>  <span class="c1"># Time independent pressure</span>
+<span class="n">mean_drift_hull_pressure_full_mesh</span> <span class="o">=</span> <span class="n">remap_from_mesh_to_full_mesh</span><span class="p">(</span><span class="n">mean_drift_hull_pressure</span><span class="p">)</span>
+<span class="c1"># dims = (wavelength, full_mesh_face)</span>
+
+
+<span class="c1"># ====================== SECOND ORDER WATERLINE PRESSURE =======================</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mean_of_product</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="c1"># Difference-frequency QTF of the product of the first order fields a and b,</span>
+    <span class="c1"># 1/4 (a_k conj(b_l) + conj(a_l) b_k), summed over all pairs of waves (k, l),</span>
+    <span class="c1"># with k along "wave_direction" and l along "other_wave_direction".</span>
+    <span class="n">a_l</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"wave_direction"</span><span class="p">:</span> <span class="s2">"other_wave_direction"</span><span class="p">})</span>
+    <span class="n">b_l</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"wave_direction"</span><span class="p">:</span> <span class="s2">"other_wave_direction"</span><span class="p">})</span>
+    <span class="n">qtf</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">conjugate</span><span class="p">(</span><span class="n">b_l</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">conjugate</span><span class="p">(</span><span class="n">a_l</span><span class="p">)</span> <span class="o">*</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="mi">4</span>
+    <span class="k">return</span> <span class="n">qtf</span><span class="o">.</span><span class="n">sum</span><span class="p">([</span><span class="s2">"wave_direction"</span><span class="p">,</span> <span class="s2">"other_wave_direction"</span><span class="p">])</span><span class="o">.</span><span class="n">real</span>  <span class="c1"># The imaginary part is zero.</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">remap_waterline_pressure</span><span class="p">(</span><span class="n">amplitude</span><span class="p">,</span> <span class="n">pressure_waterline_total</span><span class="p">,</span> <span class="n">relative_elevation_waterline</span><span class="p">,</span> <span class="n">mesh_waterline_vertices</span><span class="p">,</span> <span class="n">box_mesh</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Mean waterline pressure of the sea made of all the waves, spread on the faces of a box around the mean waterline.</span>
+
+<span class="sd">    The waterline term of the mean drift force is a lineic force &lt;p w&gt; per unit length of waterline, where p is the</span>
+<span class="sd">    pressure of the waterline strip and w = h / sqrt(1 - n_z²) the width of the strip along the hull, with h the relative</span>
+<span class="sd">    elevation of the free surface and n the normal of the hull. The walls of the box are vertical (n_z = 0), so w = h</span>
+<span class="sd">    here: the lineic force is &lt;p h&gt;. It is spread in the vertical</span>
+<span class="sd">    coordinate z around the mean waterline along a semi-elliptic profile of half-width |h| (the amplitude of h):</span>
+
+<span class="sd">        &lt;p&gt;(z) = 2 &lt;p h&gt; / (pi |h|) * sqrt(1 - (z/|h|)^2)    for |z| &lt; |h|,</span>
+
+<span class="sd">    whose integral over z is &lt;p h&gt;. Each face of the box gets the value of this profile at its center, using the</span>
+<span class="sd">    waterline edge with the same horizontal position.</span>
+
+<span class="sd">    The waves have the same frequency: the mean value in the sea made of all of them is the sum over all pairs of</span>
+<span class="sd">    waves (k, l) of the difference-frequency QTF, which includes the cross terms between different waves.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    amplitude: DataArray with dims (..., wave_direction), complex</span>
+<span class="sd">        Complex amplitude of each wave, possibly with other dimensions such as `wavelength`.</span>
+<span class="sd">    pressure_waterline_total, relative_elevation_waterline: DataArrays with dims (..., wave_direction, waterline_edge), complex</span>
+<span class="sd">        Outputs of `compute_near_field_mean_drift_force(..., output_pressure=True)`, for a unit amplitude.</span>
+<span class="sd">    mesh_waterline_vertices: DataArray with dims (waterline_edge, 2, 3)</span>
+<span class="sd">        Output of `compute_near_field_mean_drift_force(..., output_pressure=True)`.</span>
+<span class="sd">    box_mesh: Mesh</span>
+<span class="sd">        Mesh of the whole box, including its part above the waterline, with the same horizontal resolution as the</span>
+<span class="sd">        immersed mesh.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    DataArray with dims (..., full_mesh_face), real</span>
+<span class="sd">        The other dimensions (such as `wavelength`) of the inputs are kept.</span>
+<span class="sd">    """</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">pressure_waterline_total</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">relative_elevation_waterline</span>
+    <span class="n">ph</span> <span class="o">=</span> <span class="n">mean_of_product</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>  <span class="c1"># dims = (..., waterline_edge)</span>
+    <span class="n">abs_h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">mean_of_product</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">))</span>  <span class="c1"># dims = (..., waterline_edge), since &lt;h h&gt; = |h|^2/2</span>
+
+    <span class="n">_</span><span class="p">,</span> <span class="n">edge</span> <span class="o">=</span> <span class="n">cKDTree</span><span class="p">(</span><span class="n">mesh_waterline_vertices</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">box_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">edge</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">box_mesh</span><span class="o">.</span><span class="n">faces_centers</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">dims</span><span class="o">=</span><span class="p">[</span><span class="s2">"full_mesh_face"</span><span class="p">])</span> <span class="o">/</span> <span class="n">abs_h</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">)</span>
+
+    <span class="c1"># Value at the center of the faces. When |h| is not much larger than the faces, their average</span>
+    <span class="c1"># (with the antiderivative u sqrt(1 - u^2) + arcsin(u) of 2 sqrt(1 - u^2)) is more accurate.</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ph</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">abs_h</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">waterline_edge</span><span class="o">=</span><span class="n">edge</span><span class="p">))</span>
+              <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">u</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)))</span>  <span class="c1"># zero for |u| &gt; 1</span>
+
+
+<span class="n">mean_drift_waterline_pressure_full_mesh</span> <span class="o">=</span> <span class="n">remap_waterline_pressure</span><span class="p">(</span>
+        <span class="n">amplitude</span><span class="p">,</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"pressure_waterline_total"</span><span class="p">],</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"relative_elevation_waterline"</span><span class="p">],</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"mesh_waterline_vertices"</span><span class="p">],</span>
+        <span class="n">full_mesh</span><span class="p">,</span>
+        <span class="p">)</span>
+<span class="c1"># dims = (wavelength, full_mesh_face)</span>
+
+
+<span class="c1"># ================================== DISPLAY ==================================</span>
+<span class="c1"># Display only a single frequency</span>
+<span class="n">freq_display</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wavelength"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">first_order_pressure_displayed</span> <span class="o">=</span> <span class="n">first_order_pressure_full_mesh</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">freq_display</span><span class="p">)</span>
+<span class="n">mean_drift_hull_pressure_displayed</span> <span class="o">=</span> <span class="n">mean_drift_hull_pressure_full_mesh</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">freq_display</span><span class="p">)</span>
+<span class="n">mean_drift_waterline_pressure_displayed</span> <span class="o">=</span> <span class="n">mean_drift_waterline_pressure_full_mesh</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">freq_display</span><span class="p">)</span>
+
+<span class="n">omega</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"omega"</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">freq_display</span><span class="p">))</span>
+<span class="n">period</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="n">omega</span>
+
+<span class="n">cmap</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s1">'coolwarm'</span><span class="p">)</span>
+<span class="n">first_order_vabs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">first_order_pressure_displayed</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">first_order_norm</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=-</span><span class="n">first_order_vabs</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">first_order_vabs</span><span class="p">)</span>
+<span class="n">mean_vabs</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">mean_drift_hull_pressure_displayed</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">mean_drift_waterline_pressure_displayed</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="n">mean_norm</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=-</span><span class="n">mean_vabs</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">mean_vabs</span><span class="p">)</span>
+
+<span class="n">fields</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"First order pressure"</span><span class="p">,</span> <span class="n">first_order_pressure_displayed</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">first_order_norm</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Mean pressure on hull"</span><span class="p">,</span> <span class="n">mean_drift_hull_pressure_displayed</span><span class="p">,</span> <span class="n">mean_norm</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Remapped mean waterline pressure"</span><span class="p">,</span> <span class="n">mean_drift_waterline_pressure_displayed</span><span class="p">,</span> <span class="n">mean_norm</span><span class="p">),</span>
+        <span class="p">]</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">axs</span> <span class="o">=</span> <span class="p">[</span><span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span> <span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="s1">'3d'</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">fields</span><span class="p">))]</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">norm</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axs</span><span class="p">,</span> <span class="n">fields</span><span class="p">):</span>
+    <span class="n">full_mesh</span><span class="o">.</span><span class="n">show</span><span class="p">(</span>
+            <span class="n">backend</span><span class="o">=</span><span class="s2">"matplotlib"</span><span class="p">,</span>
+            <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
+            <span class="n">facecolors</span><span class="o">=</span><span class="n">cmap</span><span class="p">(</span><span class="n">norm</span><span class="p">(</span><span class="n">field</span><span class="p">)),</span>
+            <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">view_init</span><span class="p">(</span><span class="n">elev</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">azim</span><span class="o">=-</span><span class="mi">135</span><span class="p">)</span>  <span class="c1"># Show the faces x = -0.5 and y = -0.5, on which the incoming waves hit</span>
+<span class="n">first_order_collection</span> <span class="o">=</span> <span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">collections</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wave from </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">°: amplitude </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">m, phase </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">°"</span>
+                       <span class="k">for</span> <span class="n">beta</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"wave_direction"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">freq_display</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">norm</span><span class="o">=</span><span class="n">first_order_norm</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">norm</span><span class="o">=</span><span class="n">mean_norm</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
+
+<span class="n">n_frames</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="n">animation_duration</span> <span class="o">=</span> <span class="mf">3.0</span>  <span class="c1"># seconds, wall-clock time for one wave period</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">frame</span><span class="o">/</span><span class="n">n_frames</span> <span class="o">*</span> <span class="n">period</span>
+    <span class="n">phase</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">omega</span><span class="o">*</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">first_order_collection</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="n">cmap</span><span class="p">(</span><span class="n">first_order_norm</span><span class="p">((</span><span class="n">first_order_pressure_displayed</span> <span class="o">*</span> <span class="n">phase</span><span class="p">)</span><span class="o">.</span><span class="n">real</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">first_order_collection</span><span class="p">,</span>
+
+
+<span class="n">anim</span> <span class="o">=</span> <span class="n">animation</span><span class="o">.</span><span class="n">FuncAnimation</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">update</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="n">n_frames</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">1000</span><span class="o">*</span><span class="n">animation_duration</span><span class="o">/</span><span class="n">n_frames</span><span class="p">,</span> <span class="n">blit</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1"># anim.save("second_order_pressure_field.mp4", fps=n_frames/animation_duration)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../index.html">
+    <img class="logo" src="../_static/capytaine_logo.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+<p class="blurb">a Python-based linear potential flow BEM solver</p>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../features.html">Features</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/index.html">User manual</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example scripts</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="A_beginners_cookbook.html">Beginner’s cookbook</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Intermediate cookbook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="C_advanced_cookbook.html">Advanced cookbook</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../developer_manual/index.html">Developer manual</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../theory_manual/index.html">Theory manual</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../validation.html">Validation tests</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html">Example scripts</a><ul>
+      <li>Previous: <a href="A_beginners_cookbook.html" title="previous chapter">Beginner’s cookbook</a></li>
+      <li>Next: <a href="C_advanced_cookbook.html" title="next chapter">Advanced cookbook</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, Capytaine developpers.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/examples/B_intermediate_cookbook.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

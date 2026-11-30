@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Naming conventions &#8212; capytaine 3.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <script src="../_static/documentation_options.js?v=dd1205ac"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <link rel="icon" href="../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Testing Capytaine" href="testing.html" />
+    <link rel="prev" title="Contributing" href="contributing.html" />
+    <script defer data-domain="capytaine.github.io" src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+    
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+
+  </head>
+<body>
+
+  
+
+    <div class="document">
+    
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="naming-conventions">
+<h1>Naming conventions<a class="headerlink" href="#naming-conventions" title="Link to this heading">¶</a></h1>
+<p>This page lists some conventions followed by the public interface of Capytaine.
+New functions should follow them. Some older functions do not, but are kept for backward compatibility.</p>
+<section id="module-names">
+<h2>Module names<a class="headerlink" href="#module-names" title="Link to this heading">¶</a></h2>
+<p>Module names are lowercase nouns.
+Subpackages are named after the domain they cover,
+e.g. <code class="docutils literal notranslate"><span class="pre">meshes</span></code>, <code class="docutils literal notranslate"><span class="pre">bodies</span></code>, <code class="docutils literal notranslate"><span class="pre">green_functions</span></code>, <code class="docutils literal notranslate"><span class="pre">bem</span></code>, <code class="docutils literal notranslate"><span class="pre">post_pro</span></code>.</p>
+<p>A module defining a family of classes is named after them in plural form,
+e.g. <code class="docutils literal notranslate"><span class="pre">meshes/symmetric_meshes.py</span></code>, <code class="docutils literal notranslate"><span class="pre">bem/linear_solvers.py</span></code>,
+with their abstract base classes in <code class="docutils literal notranslate"><span class="pre">abstract_&lt;classes&gt;.py</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">bodies/abstract_bodies.py</span></code>.</p>
+</section>
+<section id="function-names">
+<h2>Function names<a class="headerlink" href="#function-names" title="Link to this heading">¶</a></h2>
+<p>Functions and methods performing an action start with a verb describing what they do:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_&lt;quantity&gt;</span></code> for the computation of a physical quantity,
+e.g. <a class="reference internal" href="api/capytaine.post_pro.kochin.html#capytaine.post_pro.kochin.compute_kochin" title="capytaine.post_pro.kochin.compute_kochin"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_kochin()</span></code></a>,
+<a class="reference internal" href="api/capytaine.post_pro.mean_drift_force.html#capytaine.post_pro.mean_drift_force.compute_near_field_mean_drift_force" title="capytaine.post_pro.mean_drift_force.compute_near_field_mean_drift_force"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_near_field_mean_drift_force()</span></code></a>,
+<a class="reference internal" href="api/capytaine.bem.solver.html#capytaine.bem.solver.BEMSolver.compute_pressure" title="capytaine.bem.solver.BEMSolver.compute_pressure"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_pressure()</span></code></a>,
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_hydrostatics()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solve</span></code> and <code class="docutils literal notranslate"><span class="pre">fill_dataset</span></code> for running the BEM solver.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">assemble_&lt;something&gt;</span></code> for gathering results into a dataset or a data frame,
+e.g. <a class="reference internal" href="api/capytaine.io.xarray.html#capytaine.io.xarray.assemble_dataset" title="capytaine.io.xarray.assemble_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">assemble_dataset()</span></code></a>.
+(Exception: the methods <code class="docutils literal notranslate"><span class="pre">assemble_regular_array</span></code> and <code class="docutils literal notranslate"><span class="pre">assemble_arbitrary_array</span></code> build an array of bodies.)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">export_&lt;something&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">export_to_&lt;format&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">load_&lt;something&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">save_&lt;something&gt;</span></code> for input and output.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mesh_&lt;shape&gt;</span></code> for the constructors of predefined meshes, e.g. <a class="reference internal" href="api/capytaine.meshes.predefined.spheres.html#capytaine.meshes.predefined.spheres.mesh_sphere" title="capytaine.meshes.predefined.spheres.mesh_sphere"><code class="xref py py-func docutils literal notranslate"><span class="pre">mesh_sphere()</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build_&lt;something&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">evaluate_&lt;something&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">integrate_&lt;something&gt;</span></code> for lower-level methods
+of matrices, dofs and bodies.</p></li>
+</ul>
+<p>A noun as function name (such as <code class="docutils literal notranslate"><span class="pre">rao</span></code>) takes a name that the user would like to use for the result:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rao</span> <span class="o">=</span> <span class="n">rao</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>  <span class="c1"># The variable may shadow the function</span>
+</pre></div>
+</div>
+<p>Some post-processing functions of the <code class="docutils literal notranslate"><span class="pre">post_pro</span></code> module, such as <a class="reference internal" href="api/capytaine.post_pro.rao.html#capytaine.post_pro.rao.rao" title="capytaine.post_pro.rao.rao"><code class="xref py py-func docutils literal notranslate"><span class="pre">rao()</span></code></a> and
+<a class="reference internal" href="api/capytaine.post_pro.impedance.html#capytaine.post_pro.impedance.impedance" title="capytaine.post_pro.impedance.impedance"><code class="xref py py-func docutils literal notranslate"><span class="pre">impedance()</span></code></a>, do not follow this convention for historical reasons.</p>
+</section>
+<section id="methods-and-properties-of-objects">
+<h2>Methods and properties of objects<a class="headerlink" href="#methods-and-properties-of-objects" title="Link to this heading">¶</a></h2>
+<p>Meshes, bodies and other objects are not modified in place: their methods return a new object.</p>
+<p>(Exception: <code class="docutils literal notranslate"><span class="pre">add_translation_dof</span></code>, <code class="docutils literal notranslate"><span class="pre">add_rotation_dof</span></code>, <code class="docutils literal notranslate"><span class="pre">add_all_rigid_body_dofs</span></code>, which are kept for internal
+use and backward compatibility, but the recommended user interface is <a class="reference internal" href="api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.rigid_body_dofs" title="capytaine.bodies.dofs.rigid_body_dofs"><code class="xref py py-func docutils literal notranslate"><span class="pre">rigid_body_dofs()</span></code></a>.)</p>
+<p>Besides the verbs above, the following patterns are used:</p>
+<ul>
+<li><p>A past participle for a method returning a transformed copy of the object,
+e.g. <code class="docutils literal notranslate"><span class="pre">translated</span></code>, <code class="docutils literal notranslate"><span class="pre">rotated_x</span></code>, <code class="docutils literal notranslate"><span class="pre">mirrored</span></code>, <code class="docutils literal notranslate"><span class="pre">clipped</span></code>, <code class="docutils literal notranslate"><span class="pre">merged</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">new_mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">translated</span><span class="p">((</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span><span class="o">.</span><span class="n">mirrored</span><span class="p">(</span><span class="s2">"xOz"</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">with_&lt;something&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">without_&lt;something&gt;</span></code> for a copy with a modified attribute,
+e.g. <code class="docutils literal notranslate"><span class="pre">with_only_dofs</span></code>, <code class="docutils literal notranslate"><span class="pre">with_quadrature</span></code>, <code class="docutils literal notranslate"><span class="pre">without_metadata</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">from_&lt;something&gt;</span></code> for the class methods building an object from another representation,
+e.g. <code class="docutils literal notranslate"><span class="pre">Mesh.from_list_of_faces</span></code>.</p></li>
+</ul>
+<p>A method returning a new object of another nature, derived from the object, follows the verb convention of the
+functions, e.g. <code class="docutils literal notranslate"><span class="pre">generate_lid</span></code> returns a lid mesh for a hull mesh.</p>
+<p>Some methods returning a modified copy do not follow these patterns for historical reasons, e.g. <code class="docutils literal notranslate"><span class="pre">immersed_part</span></code>.</p>
+<p>Properties are nouns, e.g. <code class="docutils literal notranslate"><span class="pre">faces_centers</span></code> or <code class="docutils literal notranslate"><span class="pre">mesh_including_lid</span></code>.
+Properties of the elements of a mesh are named <code class="docutils literal notranslate"><span class="pre">&lt;elements&gt;_&lt;quantity&gt;</span></code>,
+e.g. <code class="docutils literal notranslate"><span class="pre">faces_centers</span></code>, <code class="docutils literal notranslate"><span class="pre">faces_normals</span></code>, <code class="docutils literal notranslate"><span class="pre">waterline_edges_centers</span></code>, <code class="docutils literal notranslate"><span class="pre">waterline_edges_normals</span></code>.</p>
+<p>The number of something is <code class="docutils literal notranslate"><span class="pre">nb_&lt;something&gt;</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">nb_faces</span></code>, <code class="docutils literal notranslate"><span class="pre">nb_dofs</span></code>
+(except <code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> and <code class="docutils literal notranslate"><span class="pre">n_threads</span></code>, following the convention of the libraries they are passed to).</p>
+</section>
+<section id="order-of-the-arguments">
+<h2>Order of the arguments<a class="headerlink" href="#order-of-the-arguments" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>The main data comes first: the dataset, or otherwise the result, the problem or the body.</p></li>
+<li><p>Then the other required objects it is combined with, such as the body.</p></li>
+<li><p>Then the options and the secondary data, as keyword-only arguments (after <code class="docutils literal notranslate"><span class="pre">*</span></code>).</p></li>
+</ol>
+<p>For instance:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span><span class="o">.</span><span class="n">fill_dataset</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+<span class="n">compute_far_field_mean_drift_force</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rao</span><span class="p">)</span>
+<span class="n">compute_near_field_mean_drift_force</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rao</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">output_pressure</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Keyword-only arguments allow adding new arguments, or giving a default value to an argument, without changing the
+existing calls. They also keep the signatures of related functions consistent with each other, such as the two mean
+drift force functions above.</p>
+<p>Exception: functions evaluating a field at some points take the points first:
+<a class="reference internal" href="api/capytaine.bem.solver.html#capytaine.bem.solver.BEMSolver.compute_potential" title="capytaine.bem.solver.BEMSolver.compute_potential"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_potential()</span></code></a> <code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">result)</span></code>
+and <a class="reference internal" href="api/capytaine.bem.airy_waves.html#capytaine.bem.airy_waves.airy_waves_pressure" title="capytaine.bem.airy_waves.airy_waves_pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">airy_waves_pressure()</span></code></a> <code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">problem)</span></code>.</p>
+</section>
+<section id="dimensions-and-variables-of-the-datasets">
+<h2>Dimensions and variables of the datasets<a class="headerlink" href="#dimensions-and-variables-of-the-datasets" title="Link to this heading">¶</a></h2>
+<p>The dimensions of xarray objects are named after what indexes them, in singular form:</p>
+<ul class="simple">
+<li><p>The frequency is one of <code class="docutils literal notranslate"><span class="pre">omega</span></code>, <code class="docutils literal notranslate"><span class="pre">freq</span></code>, <code class="docutils literal notranslate"><span class="pre">period</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelength</span></code> or <code class="docutils literal notranslate"><span class="pre">wavenumber</span></code>,
+as given by the user in the test matrix or in the problem objects.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wave_direction</span></code>, and <code class="docutils literal notranslate"><span class="pre">other_wave_direction</span></code> for the second wave of the second-order quantities depending on a
+pair of waves (such as the mean drift force). This way, the first-order quantities and the second-order quantities share
+the coordinate <code class="docutils literal notranslate"><span class="pre">wave_direction</span></code>, and a first-order quantity is moved to the second wave with
+<code class="docutils literal notranslate"><span class="pre">.rename({&quot;wave_direction&quot;:</span> <span class="pre">&quot;other_wave_direction&quot;})</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radiating_dof</span></code> for the dof of the motion and <code class="docutils literal notranslate"><span class="pre">influenced_dof</span></code> for the dof of the force.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hull_face</span></code> and <code class="docutils literal notranslate"><span class="pre">lid_face</span></code> for the fields on the faces of the meshes,
+<code class="docutils literal notranslate"><span class="pre">waterline_edge</span></code> for the fields on the edges of the waterline.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vertices_of_face</span></code> and <code class="docutils literal notranslate"><span class="pre">vertices_of_edge</span></code> for the vertices of a face or of an edge of the meshes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">space_coordinate</span></code> (<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>) for the coordinates of a point,
+<code class="docutils literal notranslate"><span class="pre">vector_component</span></code> (<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>) for the components of a vector (e.g. a motion, a normal, a velocity),
+and <code class="docutils literal notranslate"><span class="pre">derivative_direction</span></code> (<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>) for the direction of the derivative in a Jacobian matrix.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">body</span></code> for the bodies of a multibody (e.g. their centers of buoyancy).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">theta</span></code> for the direction of the Kochin function.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">complex</span></code> (<code class="docutils literal notranslate"><span class="pre">re</span></code>, <code class="docutils literal notranslate"><span class="pre">im</span></code>) for the real and imaginary parts, when saving a dataset with
+<a class="reference internal" href="api/capytaine.io.xarray.html#capytaine.io.xarray.separate_complex_values" title="capytaine.io.xarray.separate_complex_values"><code class="xref py py-func docutils literal notranslate"><span class="pre">separate_complex_values()</span></code></a>.</p></li>
+</ul>
+<p>Variables of the datasets are usually named after the pattern <code class="docutils literal notranslate"><span class="pre">quantity_[location]_[description]</span></code>,
+e.g. <code class="docutils literal notranslate"><span class="pre">pressure_hull_diffraction</span></code>, <code class="docutils literal notranslate"><span class="pre">sources_lid_radiation</span></code>, <code class="docutils literal notranslate"><span class="pre">kochin_radiation</span></code>, <code class="docutils literal notranslate"><span class="pre">relative_elevation_waterline</span></code>.
+The geometry of the meshes is stored as <code class="docutils literal notranslate"><span class="pre">mesh_&lt;location&gt;_&lt;property</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">mesh&gt;</span></code>,
+e.g. <code class="docutils literal notranslate"><span class="pre">mesh_hull_vertices</span></code>, <code class="docutils literal notranslate"><span class="pre">mesh_lid_faces_centers</span></code>, <code class="docutils literal notranslate"><span class="pre">mesh_waterline_vertices</span></code>.</p>
+<p>The variables <code class="docutils literal notranslate"><span class="pre">diffraction_force</span></code>, <code class="docutils literal notranslate"><span class="pre">excitation_force</span></code> and <code class="docutils literal notranslate"><span class="pre">Froude_Krylov_force</span></code> are historical exceptions.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../index.html">
+    <img class="logo" src="../_static/capytaine_logo.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+<p class="blurb">a Python-based linear potential flow BEM solver</p>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../features.html">Features</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/index.html">User manual</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/index.html">Example scripts</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Developer manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="installation.html">Installation for developers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html">Overview of the modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Naming conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html">Testing Capytaine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_structures.html">Data structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="making_a_release.html">Making a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/modules.html">API documentation</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../theory_manual/index.html">Theory manual</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../validation.html">Validation tests</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html">Developer manual</a><ul>
+      <li>Previous: <a href="contributing.html" title="previous chapter">Contributing</a></li>
+      <li>Next: <a href="testing.html" title="next chapter">Testing Capytaine</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, Capytaine developpers.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/developer_manual/naming_conventions.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
