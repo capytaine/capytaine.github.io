@@ -636,8 +636,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        PER     I     J     Aij [Bij]</span>
 
 <span class="sd">    Special handling:</span>
-<span class="sd">        - For PER = -1 (omega = inf), only Aij is written.</span>
-<span class="sd">        - For PER = 0  (omega = 0), only Aij is written.</span>
+<span class="sd">        - For PER = -1 (omega = 0), only Aij is written.</span>
+<span class="sd">        - For PER = 0  (omega = inf), only Aij is written.</span>
+
+<span class="sd">    Indices follow the WAMIT convention: I is the influenced dof (the force or</span>
+<span class="sd">    moment component) and J is the radiating dof (the motion), that is</span>
+<span class="sd">    A[I, J] = added_mass(influenced_dof=I, radiating_dof=J).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -678,7 +682,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">for</span> <span class="n">omega</span><span class="p">,</span> <span class="n">freq_val</span><span class="p">,</span> <span class="n">period</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">omegas</span><span class="p">,</span> <span class="n">freq_vals</span><span class="p">,</span> <span class="n">period_vals</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">dof_i</span> <span class="ow">in</span> <span class="n">dofs</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">dof_j</span> <span class="ow">in</span> <span class="n">dofs</span><span class="p">:</span>
-                <span class="n">j_dof</span><span class="p">,</span> <span class="n">i_dof</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">get_dof_index_and_k</span><span class="p">(</span><span class="n">dof_i</span><span class="p">,</span> <span class="n">dof_j</span><span class="p">)</span>
+                <span class="n">i_dof</span><span class="p">,</span> <span class="n">j_dof</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">get_dof_index_and_k</span><span class="p">(</span><span class="n">dof_i</span><span class="p">,</span> <span class="n">dof_j</span><span class="p">)</span>
                 <span class="n">A</span> <span class="o">=</span> <span class="n">added_mass</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span>
                     <span class="p">{</span>
                         <span class="n">freq_key</span><span class="p">:</span> <span class="n">freq_val</span><span class="p">,</span>
