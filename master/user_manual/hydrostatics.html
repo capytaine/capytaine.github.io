@@ -129,8 +129,8 @@ corresponding to the rigid-body dof.</p>
 <p class="admonition-title">Warning</p>
 <p>Currently, the detection of a rigid-body degree of freedom to use the exact
 analytical expression is not very robust. Changing the name of the dof or
-combining several rigid bodies usually makes Capytaine use the approximate
-method for generalize dofs instead.
+using <code class="code docutils literal notranslate"><span class="pre">Multibody.as_FloatingBody</span></code> (see <a class="reference internal" href="#hydrostatics-multiple-bodies"><span class="std std-ref">Multiple bodies</span></a> below)
+usually makes Capytaine use the approximate method for generalize dofs instead.
 This is planned to be fixed in a later release of Capytaine.</p>
 </div>
 <p>If the divergence is not provided by the user, zero is used as an approximation.
@@ -203,6 +203,25 @@ When providing a matrix computed externally, it is recommended to wrap it in a <
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">elastic_sphere</span><span class="o">.</span><span class="n">inertia_matrix</span> <span class="o">=</span> <span class="n">elastic_sphere</span><span class="o">.</span><span class="n">add_dofs_labels_to_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1000.0</span><span class="p">]]))</span>
 </pre></div>
 </div>
+</section>
+<section id="multiple-bodies">
+<span id="hydrostatics-multiple-bodies"></span><h2>Multiple bodies<a class="headerlink" href="#multiple-bodies" title="Link to this heading">¶</a></h2>
+<p>For a <a class="reference internal" href="../developer_manual/api/capytaine.bodies.multibodies.html#capytaine.bodies.multibodies.Multibody" title="capytaine.bodies.multibodies.Multibody"><code class="xref py py-class docutils literal notranslate"><span class="pre">Multibody</span></code></a> made of disjoint bodies,
+each with its own dofs, the hydrostatic stiffness and the rigid-body inertia
+matrix are computed body by body with the exact rigid-body formulas (including
+for non-neutrally buoyant rigid bodies), and assembled in a block-diagonal
+matrix: the result is the same as computing the hydrostatics of each
+<code class="code docutils literal notranslate"><span class="pre">FloatingBody</span></code> separately and concatenating them.
+Global dofs moving several bodies at once (e.g. articulated bodies with both
+the rigid-body motion of each body and a rigid-body motion of the whole
+system) are not yet supported by <code class="code docutils literal notranslate"><span class="pre">Multibody</span></code>. They can be defined on
+<code class="code docutils literal notranslate"><span class="pre">multibody.as_FloatingBody</span></code>, on which the hydrostatics can be computed,
+but all the dofs of the component bodies are then treated as generalized dofs:
+the hydrostatic stiffness uses the approximate formula above (without the
+contribution of the mass of the bodies) and the inertia coefficients of these
+dofs are <code class="code docutils literal notranslate"><span class="pre">NaN</span></code>.
+For such systems, it is recommended to provide the hydrostatic stiffness and
+inertia matrices computed externally, as described above.</p>
 </section>
 </section>
 
