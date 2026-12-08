@@ -1375,6 +1375,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">encoding</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'radiating_dof'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'dtype'</span><span class="p">:</span> <span class="s1">'U'</span><span class="p">},</span>
                 <span class="s1">'influenced_dof'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'dtype'</span><span class="p">:</span> <span class="s1">'U'</span><span class="p">}}</span>
 
+    <span class="c1"># A single body name is a 0-d string, stored by default as a scalar NC_STRING,</span>
+    <span class="c1"># which some third-party readers (e.g. BEMRosetta) fail to read.</span>
+    <span class="c1"># Store it as a char array instead.</span>
+    <span class="k">if</span> <span class="s1">'body'</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">variables</span> <span class="ow">and</span> <span class="n">ds</span><span class="p">[</span><span class="s1">'body'</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">encoding</span><span class="p">[</span><span class="s1">'body'</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'dtype'</span><span class="p">:</span> <span class="s1">'S1'</span><span class="p">}</span>
+
     <span class="n">ds</span><span class="o">.</span><span class="n">to_netcdf</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">)</span></div>
 
 
