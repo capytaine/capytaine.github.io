@@ -439,7 +439,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bodies.dofs</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractDof</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bem.problems_and_results</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">LinearPotentialFlowProblem</span><span class="p">,</span> <span class="n">DiffractionProblem</span><span class="p">,</span> <span class="n">RadiationProblem</span><span class="p">,</span>
-    <span class="n">LinearPotentialFlowResult</span><span class="p">,</span> <span class="n">_default_parameters</span><span class="p">)</span>
+    <span class="n">LinearPotentialFlowResult</span><span class="p">,</span> <span class="n">DiffractionResult</span><span class="p">,</span> <span class="n">RadiationResult</span><span class="p">,</span> <span class="n">_default_parameters</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.bem.airy_waves</span><span class="w"> </span><span class="kn">import</span> <span class="n">airy_waves_pressure</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.post_pro.kochin</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_kochin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">capytaine.io.bemio</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataframe_from_bemio</span>
@@ -802,17 +802,35 @@ window.runMermaid = runMermaid;</script>
                       <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compute the Kochin function for a list of results and fills a dataset.</span>
 
+<span class="sd">    The computation does not stop when the Kochin function of a result cannot</span>
+<span class="sd">    be computed (e.g. failed resolution, zero or infinite frequency, sources</span>
+<span class="sd">    not stored): NaN is stored instead and a warning is logged.</span>
+
 <span class="sd">    .. seealso::</span>
 <span class="sd">        :meth:`~capytaine.post_pro.kochin.compute_kochin`</span>
 <span class="sd">            The present function is just a wrapper around :code:`compute_kochin`.</span>
 <span class="sd">    """</span>
+    <span class="n">theta_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta_range</span><span class="p">)</span>
+
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">kochin_or_nan</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">compute_kochin</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">theta_range</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">theta_range</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+
     <span class="c1"># TODO: this not very good to mix computation and data manipulation here...</span>
     <span class="n">records</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="nb">dict</span><span class="p">(</span><span class="o">**</span><span class="n">result</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">_asdict</span><span class="p">(),</span> <span class="n">theta</span><span class="o">=</span><span class="n">theta</span><span class="p">,</span> <span class="n">kochin</span><span class="o">=</span><span class="n">kochin</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+        <span class="nb">dict</span><span class="p">(</span><span class="o">**</span><span class="n">result</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">_asdict</span><span class="p">(),</span> <span class="n">theta</span><span class="o">=</span><span class="n">theta</span><span class="p">,</span> <span class="n">kochin</span><span class="o">=</span><span class="n">kochin</span><span class="p">,</span>
+             <span class="n">kind</span><span class="o">=</span><span class="s2">"DiffractionResult"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">DiffractionResult</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"RadiationResult"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span>
-        <span class="k">for</span> <span class="n">theta</span><span class="p">,</span> <span class="n">kochin</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">theta_range</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
-                                 <span class="n">compute_kochin</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">theta_range</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">theta</span><span class="p">,</span> <span class="n">kochin</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">theta_range</span><span class="p">,</span> <span class="n">kochin_or_nan</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
     <span class="p">])</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">LOG</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The Kochin function could not be computed for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2"> result(s) "</span>
+                    <span class="sa">f</span><span class="s2">"and has been replaced by NaN. First error: </span><span class="si">{</span><span class="n">errors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="n">main_freq_type</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">((</span><span class="n">res</span><span class="o">.</span><span class="n">provided_freq_type</span> <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">results</span><span class="p">))</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 
