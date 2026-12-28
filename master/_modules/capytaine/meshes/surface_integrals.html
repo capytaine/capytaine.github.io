@@ -491,15 +491,20 @@ window.runMermaid = runMermaid;</script>
 
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">center_of_buoyancy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Returns center of buoyancy of the mesh."""</span>
-        <span class="n">immersed_self</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_centroid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns the centroid of the volume of the whole mesh, including the part above the free surface.</span>
+<span class="sd">        The mesh should be closed, or only open at z=0 (the missing lid would not contribute to the integrals)."""</span>
         <span class="c1"># coords_sq_norm[i_dir, i_face, i_quad_point] = \</span>
         <span class="c1">#       faces_normals[i_face, i_dir] * quad_point[i_face, i_quad_point, i_dir]**2</span>
         <span class="n">coords_sq_norm</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">immersed_self</span><span class="o">.</span><span class="n">faces_normals</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">*</span> <span class="n">immersed_self</span><span class="o">.</span><span class="n">quadrature_points</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">faces_normals</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">quadrature_points</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span>
                 <span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">immersed_self</span><span class="o">.</span><span class="n">surface_integral</span><span class="p">(</span><span class="n">coords_sq_norm</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">immersed_self</span><span class="o">.</span><span class="n">volume</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">surface_integral</span><span class="p">(</span><span class="n">coords_sq_norm</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">volume</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">center_of_buoyancy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns center of buoyancy of the mesh."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span><span class="o">.</span><span class="n">_centroid</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">waterplane_area</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>

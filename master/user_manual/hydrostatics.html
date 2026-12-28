@@ -190,8 +190,18 @@ The inertia coefficient of other degrees of freedom are filled with <code class=
 </div>
 <p>As for the hydrostatic stiffness, the mass is assumed to be the displaced mass
 of water for a body at equilibrium, unless a <code class="code docutils literal notranslate"><span class="pre">mass</span></code> attribute has been specified when setting up the body.</p>
-<p>When computing the inertia moments, the density of the body mass is assumed to be uniform within the body (which may or may not be consistent with the center of mass defined when initializing the floating body).
-Note also that unlike most other hydrostatics properties, the rigid body inertia depends not only on the shape of immersed part of the body but also on the shape above the free surface.
+<p>When computing the inertia moments, the density of the body mass is assumed to be uniform within the body.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The center of mass of a body of uniform density is the centroid of its mesh.
+If the <code class="code docutils literal notranslate"><span class="pre">center_of_mass</span></code> of the body is another point (as in the example above), the inertia matrix is wrong:
+the coefficients coupling translations and rotations use the given <code class="code docutils literal notranslate"><span class="pre">center_of_mass</span></code>,
+whereas the moments of inertia are the ones of a body whose center of mass is the centroid of the mesh.
+In particular, the RAO computed with this matrix depends on the choice of the <code class="code docutils literal notranslate"><span class="pre">rotation_center</span></code>.
+Capytaine logs a warning in this case.
+The inertia matrix should then be computed externally, as described below.</p>
+</div>
+<p>Note also that unlike most other hydrostatics properties, the rigid body inertia depends not only on the shape of immersed part of the body but also on the shape above the free surface.
 Computing the inertia on only the immersed part leads to a different result since it neglects this contribution to the moment of inertia:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">M_</span> <span class="o">=</span> <span class="n">rigid_sphere</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">()</span><span class="o">.</span><span class="n">compute_rigid_body_inertia</span><span class="p">()</span>
 </pre></div>
