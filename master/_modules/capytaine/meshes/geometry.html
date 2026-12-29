@@ -495,10 +495,12 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="compute_faces_radii">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.meshes.geometry.html#capytaine.meshes.geometry.compute_faces_radii">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compute_faces_radii</span><span class="p">(</span><span class="n">vertices</span><span class="p">,</span> <span class="n">faces</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Largest distance between the center of the face and its vertices.</span>
+<span class="sd">    (It should not depend on which vertex of the face is the first one.)"""</span>
     <span class="n">centers</span> <span class="o">=</span> <span class="n">compute_faces_centers</span><span class="p">(</span><span class="n">vertices</span><span class="p">,</span> <span class="n">faces</span><span class="p">)</span>
     <span class="n">distances</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">center</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="n">centers</span><span class="p">):</span>
-        <span class="n">d</span> <span class="o">=</span> <span class="n">compute_distance_between_points</span><span class="p">(</span><span class="n">vertices</span><span class="p">[</span><span class="n">face</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="n">center</span><span class="p">)</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">compute_distance_between_points</span><span class="p">(</span><span class="n">vertices</span><span class="p">[</span><span class="n">v</span><span class="p">],</span> <span class="n">center</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">face</span><span class="p">)</span>
         <span class="n">distances</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">distances</span><span class="p">)</span></div>
 

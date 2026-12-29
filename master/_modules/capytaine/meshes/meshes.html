@@ -879,7 +879,7 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.meshes.meshes.html#capytaine.meshes.Mesh.faces_radiuses">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">faces_radiuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Radii of each face (circumradius or characteristic size).</span>
+<span class="w">        </span><span class="sd">"""Radii of each face (largest distance between the center and the vertices).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1018,7 +1018,10 @@ window.runMermaid = runMermaid;</script>
             <span class="n">new_vertices</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported value for plane: </span><span class="si">{</span><span class="n">plane</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">new_faces</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_faces</span><span class="p">]</span>  <span class="c1"># Invert normals</span>
+        <span class="c1"># Reverse the order of the vertices to keep the orientation of the normals.</span>
+        <span class="c1"># The first vertex is kept first, such that non-planar quads are split along the same diagonal</span>
+        <span class="c1"># when computing their center and area.</span>
+        <span class="n">new_faces</span> <span class="o">=</span> <span class="p">[[</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">*</span><span class="n">f</span><span class="p">[:</span><span class="mi">0</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_faces</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"mirrored_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">return</span> <span class="n">Mesh</span><span class="p">(</span>
