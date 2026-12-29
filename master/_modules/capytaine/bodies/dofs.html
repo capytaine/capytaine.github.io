@@ -581,6 +581,23 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_gradient_of_second_order_motion_at_points</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span></div>
 
 
+    <span class="c1"># ====================================== TRANSFORMS =====================================</span>
+<div class="viewcode-block" id="AbstractDof.transformed">
+<a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.AbstractDof.transformed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transformed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Q</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">shift</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbstractDof</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the dof following the body when it is moved by the isometry `x -&gt; Q @ x + shift`,</span>
+<span class="sd">        where `Q` is the orthogonal matrix of a rotation or a reflection.</span>
+
+<span class="sd">        The motion of the new dof at the image of a point is the image by `Q` of the motion</span>
+<span class="sd">        of the original dof at this point.</span>
+
+<span class="sd">        Used by `translated`, `rotated` and `mirrored` of FloatingBody.</span>
+<span class="sd">        """</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not implement `transformed`."</span>
+        <span class="p">)</span></div>
+
+
     <span class="c1"># =================================== LOW LEVEL HOOKS ===================================</span>
 <div class="viewcode-block" id="AbstractDof.evaluate_motion_at_points">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.AbstractDof.evaluate_motion_at_points">[docs]</a>
@@ -635,6 +652,12 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"TranslationDof(direction=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">)"</span>
 
+<div class="viewcode-block" id="TranslationDof.transformed">
+<a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.TranslationDof.transformed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transformed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">shift</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TranslationDof</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">TranslationDof</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="TranslationDof.evaluate_motion_at_points">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.TranslationDof.evaluate_motion_at_points">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_motion_at_points</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -665,6 +688,16 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"RotationDof(rotation_center=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rotation_center</span><span class="si">}</span><span class="s2">, direction=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">)"</span>
+
+<div class="viewcode-block" id="RotationDof.transformed">
+<a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.RotationDof.transformed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transformed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">shift</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RotationDof</span><span class="p">:</span>
+        <span class="n">direction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># The rotation axis is a pseudo-vector: its sign changes under a reflection.</span>
+            <span class="n">direction</span> <span class="o">=</span> <span class="o">-</span><span class="n">direction</span>
+        <span class="k">return</span> <span class="n">RotationDof</span><span class="p">(</span><span class="n">rotation_center</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">rotation_center</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="n">direction</span><span class="p">)</span></div>
+
 
 <div class="viewcode-block" id="RotationDof.evaluate_motion_at_points">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.RotationDof.evaluate_motion_at_points">[docs]</a>
@@ -761,6 +794,13 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"DofOnSubmesh(dof=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dof</span><span class="si">}</span><span class="s2">, faces=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">faces</span><span class="si">}</span><span class="s2">)"</span>
 
+<div class="viewcode-block" id="DofOnSubmesh.transformed">
+<a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.DofOnSubmesh.transformed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transformed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">shift</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DofOnSubmesh</span><span class="p">:</span>
+        <span class="c1"># The transformations of the mesh keep the order of the faces.</span>
+        <span class="k">return</span> <span class="n">DofOnSubmesh</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dof</span><span class="o">.</span><span class="n">transformed</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">shift</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">faces</span><span class="p">)</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate_on_submesh</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">evaluate</span><span class="p">,</span> <span class="n">value_shape</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">location</span><span class="p">,</span> <span class="n">other</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Call `evaluate` (a method of the inner dof taking points) at the points of `location`</span>
 <span class="sd">        on the faces of the submesh, and return 0 elsewhere. If `other` is also a `DofOnSubmesh`,</span>
@@ -844,6 +884,18 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="n">grad</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">", gradient_of_motion=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">gradient_of_motion</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient_of_motion</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"CustomDof(motion=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">motion</span><span class="si">}{</span><span class="n">grad</span><span class="si">}</span><span class="s2">)"</span>
+
+<div class="viewcode-block" id="CustomDof.transformed">
+<a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.CustomDof.transformed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transformed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">shift</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CustomDof</span><span class="p">:</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">motion</span><span class="p">(</span><span class="n">point</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">motion</span><span class="p">((</span><span class="n">point</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span> <span class="o">@</span> <span class="n">Q</span><span class="p">))</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">gradient_of_motion</span><span class="p">(</span><span class="n">point</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gradient_of_motion</span><span class="p">((</span><span class="n">point</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span> <span class="o">@</span> <span class="n">Q</span><span class="p">))</span> <span class="o">@</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span>
+
+        <span class="k">return</span> <span class="n">CustomDof</span><span class="p">(</span><span class="n">motion</span><span class="p">,</span> <span class="n">gradient_of_motion</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient_of_motion</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span></div>
+
 
 <div class="viewcode-block" id="CustomDof.evaluate_motion_at_points">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.bodies.dofs.html#capytaine.bodies.dofs.CustomDof.evaluate_motion_at_points">[docs]</a>
