@@ -706,14 +706,13 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">motion</span><span class="p">,</span> <span class="n">gradient</span><span class="p">,</span> <span class="n">second_order</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_dofs_on_waterline</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Motion of the dofs at the middles of the edges of the waterline of `self.mesh.merged()`.</span>
+<span class="w">        </span><span class="sd">"""Motion of the dofs at the middles of the edges of the waterline of `self.mesh`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        motion: array of shape (nb_dofs, nb_edges_waterline, 3)</span>
 <span class="sd">        """</span>
-        <span class="n">mesh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">merged</span><span class="p">()</span>  <span class="c1"># The waterline data of symmetric meshes is computed on the merged mesh.</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dof</span><span class="o">.</span><span class="n">evaluate_motion</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="s2">"waterline"</span><span class="p">)</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">values</span><span class="p">()])</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">dof</span><span class="o">.</span><span class="n">evaluate_motion</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="s2">"waterline"</span><span class="p">)</span> <span class="k">for</span> <span class="n">dof</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="o">.</span><span class="n">values</span><span class="p">()])</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_displacement_expansions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Displacement u = Σ_j q_j δu_j + 1/2 Σ_jk q_j q_k δ²u_jk at the faces centers, and its gradient.</span>
@@ -801,7 +800,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        pressure: DifferenceFrequencyExpansion</span>
 <span class="sd">            Pressure integrated over the width (along the hull) of the strip between the mean waterline and the</span>
 <span class="sd">            free surface: force per unit length of waterline, at the middle of the edges of the waterline of</span>
-<span class="sd">            `self.mesh.merged()`, with field (nb_edges_waterline,).</span>
+<span class="sd">            `self.mesh`, with field (nb_edges_waterline,).</span>
 <span class="sd">            It is projected on the normals of the faces containing the edges of the waterline.</span>
 
 <span class="sd">        Returns</span>
@@ -809,10 +808,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        DifferenceFrequencyExpansion</span>
 <span class="sd">            The generalized forces, with field (nb_dofs,).</span>
 <span class="sd">        """</span>
-        <span class="n">mesh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">merged</span><span class="p">()</span>  <span class="c1"># The waterline data of symmetric meshes is computed on the merged mesh.</span>
         <span class="n">motion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dofs_on_waterline</span><span class="p">()</span>
         <span class="c1"># The minus sign is because we want the force of the fluid on the body and not the force of the body on the fluid.</span>
-        <span class="n">normal_dof_amplitude_on_waterline</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">motion</span> <span class="o">*</span> <span class="n">mesh</span><span class="o">.</span><span class="n">waterline_edges_normals</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">mesh</span><span class="o">.</span><span class="n">length_edges_waterline</span>  <span class="c1"># (nb_dofs, nb_edges_waterline)</span>
+        <span class="n">normal_dof_amplitude_on_waterline</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">motion</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">waterline_edges_normals</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">length_edges_waterline</span>  <span class="c1"># (nb_dofs, nb_edges_waterline)</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">pressure</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">normal_dof_amplitude_on_waterline</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span></div>
 
 

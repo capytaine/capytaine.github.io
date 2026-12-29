@@ -674,6 +674,7 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Returns a list of meshes that each corresponds to the a connected component in the original mesh.</span>
 <span class="sd">    Assumes the mesh is mostly conformal without duplicate vertices.</span>
 <span class="sd">    """</span>
+    <span class="n">mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">merged</span><span class="p">()</span>  <span class="c1"># The vertices on the seams of symmetric meshes are duplicated</span>
     <span class="c1"># Get connected vertices</span>
     <span class="n">vertices_components</span> <span class="o">=</span> <span class="n">clustering</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">faces</span><span class="p">)</span>
     <span class="c1"># Verification</span>
@@ -689,6 +690,7 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="connected_components_of_waterline">
 <a class="viewcode-back" href="../../../developer_manual/api/capytaine.meshes.geometry.html#capytaine.meshes.geometry.connected_components_of_waterline">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">connected_components_of_waterline</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+    <span class="n">mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">merged</span><span class="p">()</span>  <span class="c1"># The vertices on the seams of symmetric meshes are duplicated</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">z</span> <span class="o">+</span> <span class="mf">1e-8</span><span class="p">):</span>
         <span class="n">mesh</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">immersed_part</span><span class="p">(</span><span class="n">free_surface</span><span class="o">=</span><span class="n">z</span><span class="p">)</span>
     <span class="n">fs_vertices_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">z</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
